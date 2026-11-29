@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Picasso'nun Tablosunu Tamamla — suatilyus</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../../img/icon-192.png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../../ortak.css?v=2611290815">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#111;overscroll-behavior:none}
+body{font-family:"suat-long","Patrick Hand",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;user-select:none}
+.page{width:min(100%,560px);margin:0 auto;container-type:inline-size;padding:calc(env(safe-area-inset-top) + min(4vw,21px)) min(4vw,21px) min(10vw,52px)}
+.ust{display:flex;justify-content:space-between;align-items:center;margin-bottom:3cqw}
+.ust a{width:19cqw}.ust a img{display:block;width:100%;height:auto}
+.ust .say{font-family:"suat-skinny",sans-serif;font-size:7cqw}
+.tablo{position:relative;width:100%}
+.tablo>img{display:block;width:100%;height:auto}
+.yer{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.yer.parla{box-shadow:0 0 0 1cqw #ffd23f,0 0 6cqw 2cqw #ffd23f;animation:nabiz .7s ease-in-out infinite alternate}
+@keyframes nabiz{to{box-shadow:0 0 0 1.6cqw #ffd23f,0 0 9cqw 3cqw #ffd23f}}
+.yerlesti{position:absolute;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 .6cqw .6cqw rgba(0,0,0,.35));animation:otur .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes otur{from{transform:translate(-50%,-50%) scale(1.35)}}
+.tepsi{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4cqw 6cqw;margin-top:6cqw;min-height:30cqw}
+.parca{touch-action:none;cursor:grab;filter:drop-shadow(0 1cqw 1cqw rgba(0,0,0,.25));transition:transform .15s}
+.parca.yok{visibility:hidden}
+.parca:active{cursor:grabbing}
+.surukle{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) scale(1.12) rotate(-4deg);filter:drop-shadow(0 3cqw 3cqw rgba(0,0,0,.35))}
+.geri-don{transition:left .3s,top .3s,transform .3s}
+.salla{animation:salla .4s}
+@keyframes salla{25%{transform:translateX(-3cqw)}75%{transform:translateX(3cqw)}}
+.bitti{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vw;background:rgba(255,247,232,.92);text-align:center}
+.bitti[hidden]{display:none}
+.bitti b{font-family:"suat-skinny",sans-serif;font-weight:400;font-size:min(22vw,120px);line-height:.9;color:#e93e5e;animation:otur .5s cubic-bezier(.3,1.6,.5,1)}
+.bitti p{font-size:min(6vw,30px);margin:0}
+.bitti .btns{display:flex;gap:4vw}
+.bitti button,.bitti a{font-family:"suat-skinny",sans-serif;font-size:min(7vw,36px);border:.8vw solid #111;border-radius:99px;padding:2.4vw 7vw;background:#479f48;color:#fff;text-decoration:none;box-shadow:1vw 1vw 0 #111;cursor:pointer}
+.bitti a{background:#3880c8}
+.konfeti{position:fixed;top:-10vh;z-index:61;font-size:8vw;pointer-events:none;animation:dus linear forwards}
+@keyframes dus{to{transform:translateY(120vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="ust">
+    <a href="../index.html" aria-label="Odaya dön"><img src="../../img/ui/geri-tabela.png" alt="Geri" width="800" height="536"></a>
+    <span class="say" id="say">0 / 4</span>
+  </div>
+
+  <div class="tablo" id="tablo">
+    <img src="../img/picasso-tablo.jpg" alt="Picasso'nun tablosunu tamamla" width="1000" height="1413">
+  </div>
+
+  <div class="tepsi" id="tepsi"></div>
+</main>
+
+<div class="bitti" id="bitti" hidden>
+  <b>AFERİN!</b>
+  <p>Picasso'nun tablosunu tamamladın 🎉</p>
+  <div class="btns"><button id="tekrar" type="button">TEKRAR</button><a href="../index.html">ODAYA DÖN</a></div>
+</div>
+
+<script src="../../ortak.js?v=2611290815"></script>
+<script>
+(()=>{
+/* Yerler: tablo görselinin içinde, % olarak (x, y, parçanın oturunca genişliği).
+   Suat yeni çizim verince sadece bu sayıları değiştirmek yeter. */
+const YERLER={
+  sac:    {x:45.1,y:34.7,w:42,tur:'sac'},
+  yuz:    {x:36.5,y:52.4,w:23,tur:'yuz'},
+  ucgenA: {x:60.2,y:49.1,w:15,tur:'ucgen'},
+  ucgenB: {x:56.8,y:60.4,w:15,tur:'ucgen'},
+};
+/* Parçalar: tepsideki genişlik (% sayfa) */
+const PARCALAR=[
+  {id:'u1', src:'../img/parca-ucgen1.png', tur:'ucgen', w:20},
+  {id:'u2', src:'../img/parca-ucgen2.png', tur:'ucgen', w:14},
+  {id:'yz', src:'../img/parca-yuz.png',    tur:'yuz',   w:22},
+  {id:'sc', src:'../img/parca-sac.png',    tur:'sac',   w:31},
+];
+const $=id=>document.getElementById(id);
+const tablo=$('tablo'),tepsi=$('tepsi');
+let dolu={},bitti=0;
+
+/* --- ses (dosya gerekmez) --- */
+let ac;
+const ton=(f,t,d,tip='sine',v=.18)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=tip;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d+.05)}catch(e){}};
+const sesDogru=()=>{ton(660,0,.15);ton(990,.09,.25)};
+const sesYanlis=()=>{ton(180,0,.25,'triangle',.25)};
+const sesBitti=()=>{[523,659,784,1047].forEach((f,i)=>ton(f,i*.12,.35,'sine',.2))};
+
+function kur(){
+  dolu={};bitti=0;
+  tablo.querySelectorAll('.yer,.yerlesti').forEach(e=>e.remove());
+  for(const [k,y] of Object.entries(YERLER)){
+    const d=document.createElement('div');d.className='yer';d.dataset.k=k;
+    d.style.cssText=`left:${y.x}%;top:${y.y}%;width:${y.w}%;aspect-ratio:1`;tablo.appendChild(d);
+  }
+  tepsi.innerHTML='';
+  for(const p of PARCALAR.slice().sort(()=>Math.random()-.5)){
+    const i=document.createElement('img');i.className='parca';i.src=p.src;i.alt='';i.draggable=false;
+    i.dataset.id=p.id;i.dataset.tur=p.tur;i.style.width=p.w+'cqw';tepsi.appendChild(i);
+    i.addEventListener('pointerdown',tut);
+  }
+  $('say').textContent='0 / 4';$('bitti').hidden=true;
+}
+
+function enYakin(px,py,tur){
+  const r=tablo.getBoundingClientRect();let en=null,ed=1e9;
+  for(const [k,y] of Object.entries(YERLER)){
+    if(dolu[k])continue;
+    const cx=r.left+r.width*y.x/100,cy=r.top+r.height*y.y/100,d=Math.hypot(px-cx,py-cy);
+    if(d<ed){ed=d;en={k,y,uygun:y.tur===tur}}
+  }
+  return en&&ed<r.width*.2?en:null;
+}
+
+function tut(e){
+  e.preventDefault();
+  const kaynak=e.currentTarget,tur=kaynak.dataset.tur,b=kaynak.getBoundingClientRect();
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const s=kaynak.cloneNode();s.className='surukle';s.style.width=b.width+'px';
+  s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);
+  kaynak.classList.add('yok');
+  const ofx=e.clientX-(b.left+b.width/2),ofy=e.clientY-(b.top+b.height/2);
+  let son=null;
+  const git=ev=>{
+    const x=ev.clientX-ofx,y=ev.clientY-ofy;s.style.left=x+'px';s.style.top=y+'px';
+    const n=enYakin(x,y,tur);
+    tablo.querySelectorAll('.yer.parla').forEach(el=>el.classList.remove('parla'));
+    if(n&&n.uygun)tablo.querySelector(`.yer[data-k="${n.k}"]`).classList.add('parla');
+    son={x,y,n};
+  };
+  const birak=()=>{
+    removeEventListener('pointermove',git);removeEventListener('pointerup',birak);removeEventListener('pointercancel',birak);
+    tablo.querySelectorAll('.yer.parla').forEach(el=>el.classList.remove('parla'));
+    const n=son&&son.n;
+    if(n&&n.uygun){
+      s.remove();dolu[n.k]=kaynak.dataset.id;kaynak.remove();
+      const o=document.createElement('img');o.className='yerlesti';o.src=kaynak.src;o.alt='';
+      o.style.cssText=`left:${n.y.x}%;top:${n.y.y}%;width:${n.y.w}%`;tablo.appendChild(o);
+      sesDogru();if(navigator.vibrate)navigator.vibrate(20);
+      const k=Object.keys(dolu).length;$('say').textContent=k+' / 4';
+      if(k===4)setTimeout(kutla,500);
+    }else{
+      if(son&&n&&!n.uygun)sesYanlis();
+      const hb=kaynak.getBoundingClientRect();
+      s.classList.add('geri-don');s.style.left=(hb.left+hb.width/2)+'px';s.style.top=(hb.top+hb.height/2)+'px';s.style.transform='translate(-50%,-50%)';
+      setTimeout(()=>{s.remove();kaynak.classList.remove('yok');if(son&&n&&!n.uygun){kaynak.classList.add('salla');setTimeout(()=>kaynak.classList.remove('salla'),450)}},300);
+    }
+  };
+  addEventListener('pointermove',git);addEventListener('pointerup',birak);addEventListener('pointercancel',birak);
+}
+
+function kutla(){
+  sesBitti();$('bitti').hidden=false;
+  const em=['🎉','⭐','🎨','💜','🖌️','✨'];
+  for(let i=0;i<28;i++){const c=document.createElement('div');c.className='konfeti';c.textContent=em[i%em.length];
+    c.style.left=Math.random()*100+'vw';c.style.animationDuration=(1.8+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.6+'s';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}
+}
+$('tekrar').onclick=kur;
+kur();
+})();
+</script>
+</body>
+</html>

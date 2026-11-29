@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oda — suatilyus</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../img/icon-192.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../ortak.css?v=2611290815">
+<style>
+/* İSKELET: düz kutular. Suat çizince yerlerine çizimler gelecek. */
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff7e8;color:#111}
+body{font-family:"suat-long","Patrick Hand",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.page{width:min(100%,560px);margin:0 auto;container-type:inline-size;padding:calc(env(safe-area-inset-top) + min(6vw,31px)) min(5vw,26px) min(16vw,83px)}
+.ust{display:flex;justify-content:space-between;align-items:center}
+.ust a{width:21cqw}.ust a img{display:block;width:100%;height:auto}
+h1{font-family:"suat-skinny",sans-serif;font-weight:400;font-size:15cqw;line-height:.9;text-align:center;margin:6cqw 0 1cqw;letter-spacing:.03em}
+.alt{text-align:center;font-size:4.6cqw;color:#7a6a55;margin:0 0 7cqw}
+h2{font-family:"suat-skinny",sans-serif;font-weight:400;font-size:8cqw;margin:9cqw 0 3cqw;letter-spacing:.04em}
+.izgara{display:grid;grid-template-columns:1fr 1fr;gap:4cqw}
+.kutu{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;min-height:36cqw;padding:4cqw 3cqw;border:.8cqw solid #111;border-radius:4cqw;background:#fff;color:#111;text-decoration:none;text-align:center;box-shadow:1.2cqw 1.2cqw 0 #111;font-family:"suat-skinny",sans-serif;font-size:6.4cqw;line-height:1;letter-spacing:.03em;transition:transform .1s;cursor:pointer;appearance:none;font-weight:400}
+.kutu .ik{font-size:13cqw;line-height:1}
+.kutu:active{transform:scale(.95)}
+.kutu.genis{grid-column:1/-1;width:100%;min-height:30cqw;flex-direction:row;gap:5cqw}
+.kutu.yakinda{opacity:.45;box-shadow:none;cursor:default}
+.kutu.yakinda::after{content:"YAKINDA";position:absolute;top:2.4cqw;right:2.4cqw;font-size:3.6cqw;background:#111;color:#fff;border-radius:99px;padding:.8cqw 2.4cqw}
+.c1{background:#ffd5a0}.c2{background:#bfe7ff}.c3{background:#d9f5c0}.c4{background:#f3c8ff}.c5{background:#ffe48a}
+.bos{border:.6cqw dashed #b9a88f;border-radius:4cqw;padding:7cqw 4cqw;text-align:center;color:#9a8a75;font-size:4.6cqw}
+.not{font-size:3.6cqw;color:#9a8a75;text-align:center;margin-top:10cqw}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="ust">
+    <a href="../index.html" aria-label="Ana sayfa"><img src="../img/ui/geri-tabela.png" alt="Geri" width="800" height="536"></a>
+  </div>
+
+  <h1>ODA</h1>
+  <p class="alt">oyunlar, çizimler, sesler</p>
+
+  <!-- SES: oda/ses/merhaba.mp3 yüklenince bu buton çalar -->
+  <button class="kutu genis c5" id="sesBtn" type="button"><span class="ik">🔊</span><span>MERHABA!</span></button>
+  <audio id="ses" src="ses/merhaba.mp3" preload="none"></audio>
+
+  <h2>OYUNLAR</h2>
+  <div class="izgara">
+    <a class="kutu c1" href="picasso/"><span class="ik">🖼️</span>PİCASSO'NUN TABLOSUNU TAMAMLA</a>
+    <a class="kutu c2" href="../uygulamalar/tahmin/"><span class="ik">🤔</span>AKLINDAN TUT</a>
+    <div class="kutu c3 yakinda"><span class="ik">🎨</span>KAYIP RENGİ BUL</div>
+    <div class="kutu c4 yakinda"><span class="ik">⭐</span>YENİ OYUN</div>
+  </div>
+
+  <h2>BENİM ÇİZİMLERİM</h2>
+  <div class="bos">buraya onun çizimleri gelecek</div>
+
+  <h2>SUAT'IN ÇİZİMLERİ</h2>
+  <div class="izgara">
+    <a class="kutu genis c2" href="../illustrasyon/"><span class="ik">✏️</span>BAK BAKALIM</a>
+  </div>
+
+  <p class="not">bu oda gizli, sadece bilenler girer 🤫</p>
+</main>
+<script src="../ortak.js?v=2611290815"></script>
+<script>
+(()=>{
+  const b=document.getElementById('sesBtn'),a=document.getElementById('ses');
+  let var_=null;
+  fetch('ses/merhaba.mp3',{method:'HEAD',cache:'no-store'}).then(r=>{var_=r.ok;if(!r.ok)b.classList.add('yakinda')}).catch(()=>{var_=false;b.classList.add('yakinda')});
+  b.onclick=()=>{if(var_===false)return;a.currentTime=0;a.play().catch(()=>{});b.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400});};
+})();
+</script>
+</body>
+</html>
