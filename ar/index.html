@@ -59,7 +59,7 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 <script>
 /* eski kopya koruması (ortak.js'deki gibi): tarayıcı bu sayfanın eski halini tuttuysa bir kere yenile.
    SURUM her güncellemede surum.txt ile aynı değere çekilir. */
-window.SURUM = '2611290815';
+window.SURUM = '2611300405';
 fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
   t = t.trim(); if (!t || t === window.SURUM) return;
   let son = 0; try { son = +sessionStorage.getItem('suat-yenile') || 0; } catch (e) {}
@@ -93,6 +93,7 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
     <a data-ad="gece" href="hedef/gece.jpg" target="_blank" rel="noopener"><img src="hedef/gece.jpg" alt="Çizim 2"></a>
     <a data-ad="naber" href="hedef/naber.jpg" target="_blank" rel="noopener"><img src="hedef/naber-temiz.jpg" alt="Çizim 3: N'aber Moruk"></a>
     <a data-ad="uyku" href="hedef/uyku.jpg" target="_blank" rel="noopener"><img src="hedef/uyku.jpg" alt="Çizim 4"></a>
+    <a data-ad="iskelet" href="hedef/iskelet.jpg" target="_blank" rel="noopener"><img src="hedef/iskelet.jpg" alt="Çizim 5: İskelet"></a>
   </div>
   <p class="uyari" id="izinNot" hidden>safari her seferinde kamera izni sormasın diye: adres çubuğundaki <span class="kor">aA</span> → web sitesi ayarları → kamera → izin ver.</p>
 </div>
@@ -130,8 +131,10 @@ const ESER = {
   naber: { tip: 'alfa', video: 'medya/naber.mp4', oran: 674 / 800, dongu: false },
   uyku:  { tip: 'kat', oran: 1415 / 1000, klasor: 'katman/uyku/', katman: [
     ['1-zemin', 1], ['2-agaclar', 1], ['3-yapraklar', 1], ['4-toprak', 1], ['5-kurt', 1], ['6-adam', 1], ['7-yaprak-on', 1], ['8-kurt-sag', 1]] },
+  iskelet: { tip: 'kat', oran: 1344 / 1000, klasor: 'katman/iskelet/', ara: 0.17, katman: [
+    ['1-zemin', 1], ['2-iskelet', 1], ['3-yazi', 1]] },
 };
-const TUM = ['pixel', 'gece', 'naber', 'uyku'];
+const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet'];
 
 const $ = id => document.getElementById(id);
 const tek = new URLSearchParams(location.search).get('d');
@@ -209,7 +212,7 @@ function kur() {
   mind = new MindARThree({
     container: $('ar'), imageTargetSrc: MIND,
     uiLoading: 'no', uiScanning: 'no', uiError: 'no',
-    filterMinCF: 0.0001, filterBeta: 0.01, missTolerance: 8, warmupTolerance: 3
+    filterMinCF: 0.001, filterBeta: 1000, missTolerance: 8, warmupTolerance: 3
   });
   mind.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   LISTE.forEach((ad, i) => {
@@ -239,7 +242,7 @@ function videoKur(a, e, video) {
 
 /* ---------- Kat Kat ---------- */
 function katKur(a1, e, ad) {
-  const ARA = 0.11, DERIN = (e.katman.length - 1) * ARA;
+  const ARA = e.ara || 0.11, DERIN = (e.katman.length - 1) * ARA;
   const kg = new THREE.Group(), ic = new THREE.Group(); kg.add(ic); a1.group.add(kg);
   const butun = plane(1, e.oran, tex(`hedef/${ad}.jpg${V}`), 0); butun.renderOrder = 0; ic.add(butun);
   const kats = e.katman.map(([k, op], i) => {
