@@ -39,7 +39,11 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
 @keyframes float{50%{transform:translateY(-1.2cqw) rotate(-.6deg)}}
 @keyframes talk{0%,70%,100%{transform:scale(1) rotate(0)}76%{transform:scale(1.08) rotate(3deg)}82%{transform:scale(.97) rotate(-2deg)}88%{transform:scale(1.02)}}
 
-.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;align-content:flex-start;gap:5cqw 4.6cqw;width:94%;margin-top:15.6cqw;min-height:30cqw}
+.canlandir{display:block;width:74cqw;margin-top:7cqw;transform-origin:50% 60%;animation:davet 2.4s ease-in-out infinite;-webkit-touch-callout:none;touch-action:manipulation}
+.canlandir img{display:block;width:100%;height:auto}
+.canlandir:active{animation:none;transform:scale(.94)}
+@keyframes davet{0%,60%,100%{transform:scale(1) rotate(0)}70%{transform:scale(1.05) rotate(-1.5deg)}80%{transform:scale(.98) rotate(1deg)}90%{transform:scale(1.02)}}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;align-content:flex-start;gap:5cqw 4.6cqw;width:94%;margin-top:11cqw;min-height:30cqw}
 /* buttons added from the panel without a drawing: text in a drawn-style frame */
 .btn.txt{display:flex;align-items:center;justify-content:center;min-height:8.2cqw;margin-top:.8cqw;border:.6cqw solid var(--ink);border-radius:1.4cqw;outline:.3cqw solid var(--ink);outline-offset:-1.5cqw;color:var(--ink);font-family:"suat-skinny","Patrick Hand",sans-serif;font-size:4.6cqw;letter-spacing:.04em;text-transform:uppercase;padding:0 2cqw;text-align:center;line-height:1}
 .btn.txt:hover{background:#ffd23f}
@@ -97,6 +101,8 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
     <img class="bubble" src="img/bubble.png" alt="N'aber?" width="778" height="633">
   </div>
 
+  <a class="canlandir" href="ar/" aria-label="Canlandır moruk: AR ile çizimleri canlandır"><img src="img/ui/canlandir.png" alt="Canlandır moruk! (AR)" width="731" height="357"></a>
+
   <nav class="row" id="btns" aria-label="Ana menü"></nav>
 
   <div class="divider cz"><img class="c" src="img/divider-c.png" alt=""><img src="img/divider.png" alt="" width="1062" height="54"></div>
@@ -129,7 +135,7 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
 })();
 suat.veri().then(d=>{
   const E=suat.esc;
-  document.getElementById('btns').innerHTML=d.butonlar.filter(b=>!b.gizli).map(b=>{
+  document.getElementById('btns').innerHTML=d.butonlar.filter(b=>!b.gizli&&!/(^|\/)ar\/?$/.test(b.link||'')).map(b=>{
     /* the OYUN button: if the panel left its link empty, send it to the game */
     const oyun=/oyun|tahmin/i.test(b.ad||'')||/tahmin/.test(b.link||'');
     if(oyun&&!b.link)b={...b,link:'uygulamalar/tahmin/'};
