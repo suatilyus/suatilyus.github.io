@@ -45,7 +45,10 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 .ar-serit{width:84vw;max-width:420px;height:auto;margin-top:4px}
 #giris .geri{font-size:4.6vw;margin-top:6px}
 @media(min-width:600px){#giris .geri{font-size:20px}}
-@media (prefers-reduced-motion:reduce){.basla-btn{animation:none}}
+#bekle{z-index:20}
+#bekle img{width:86vw;max-width:440px;height:auto;animation:salla 2.2s ease-in-out infinite;transform-origin:30% 70%}
+@keyframes salla{50%{transform:translateY(-8px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.basla-btn,#bekle img{animation:none}}
 .hedefler{flex-wrap:wrap;gap:8px;margin-top:10px}.hedefler a{display:flex;align-items:center;width:calc((100vw - 82px)/5);max-width:96px;border:3px solid #111;border-radius:10px;overflow:hidden;background:#fff}
 .hedefler a{aspect-ratio:3/4.4}.hedefler img{width:100%;height:100%;object-fit:cover;display:block}
 .kucuk{font-size:3.8vw!important;color:#666}
@@ -105,6 +108,8 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
   <p class="uyari" id="izinNot" hidden>safari her seferinde kamera izni sormasın diye: adres çubuğundaki <span class="kor">aA</span> → web sitesi ayarları → kamera → izin ver.</p>
   <a class="geri" href="../">← suatilyus.com'a dön</a>
 </div>
+
+<div class="kat" id="bekle" hidden><img src="../img/ui/ar-bekle.png" alt="Bekle biraz, açılıyor. Sistem çalışıyor moruk…" width="1000" height="656"></div>
 
 <div class="kat" id="hata" hidden>
   <h1>OLMADI MORUK</h1>
@@ -189,17 +194,18 @@ const katim = () => katlar.find(k => k.elde()) || katlar.find(k => k.gor()) || n
 
 $('basla').onclick = async () => {
   $('basla').disabled = true;
+  $('bekle').hidden = false;
   for (const v of seslenen()) { try { await v.play(); v.pause(); v.currentTime = 0; } catch (e) {} }
   try {
     if (!mind) kur();
     await mind.start();
     try { localStorage.setItem('suat-ar-kez', '1'); } catch (e) {}
     calisiyor = true; dongu();
-    $('giris').hidden = true; $('ust').hidden = false; $('cerceve').hidden = false; $('ipucu').hidden = false;
+    $('bekle').hidden = true; $('giris').hidden = true; $('ust').hidden = false; $('cerceve').hidden = false; $('ipucu').hidden = false;
     ipucu('telefonu çizime tut…');
   } catch (e) {
     console.error(e);
-    $('giris').hidden = true; $('hata').hidden = false;
+    $('bekle').hidden = true; $('giris').hidden = true; $('hata').hidden = false;
     $('hataYazi').textContent = /Permission|NotAllowed/i.test(String(e && (e.name || e)))
       ? 'Kameraya izin verilmedi. Adres çubuğundaki aA → Web Sitesi Ayarları → Kamera → İzin Ver, sonra tekrar dene.'
       : 'Kamera açılamadı. Safari ya da Chrome ile açtığından emin ol.';
@@ -220,22 +226,45 @@ function kur() {
   mind = new MindARThree({
     container: $('ar'), imageTargetSrc: MIND,
     uiLoading: 'no', uiScanning: 'no', uiError: 'no',
-    filterMinCF: 0.001, filterBeta: 1000, missTolerance: 8, warmupTolerance: 3
+    filterMinCF: 0.0001, filterBeta: 1000, missTolerance: 8, warmupTolerance: 3
   });
   mind.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   LISTE.forEach((ad, i) => {
-    const e = ESER[ad], a = mind.addAnchor(i);
-    if (e.tip === 'kat') katlar.push(katKur(a, e, ad));
-    else videoKur(a, e, VIDEO[ad]);
+    const e = ESER[ad], a = mind.addAnchor(i), g = yumusat(a);
+    if (e.tip === 'kat') katlar.push(katKur(a, g, e, ad));
+    else videoKur(a, g, e, VIDEO[ad]);
   });
 }
 
+/* ---------- titreme önleyici ----------
+   The tracker's pose shakes a little every frame, and the Kat Kat layers stand
+   off the paper so the shake gets bigger. Each drawing follows a smoothed copy
+   of its anchor: calm when the phone is still, quick when it really moves. */
+const yumusatlar = [];
+function yumusat(a) {
+  const g = new THREE.Group(); g.visible = false; mind.scene.add(g);
+  const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
+  let vardi = false;
+  yumusatlar.push(dt => {
+    const v = a.group.visible; g.visible = v;
+    if (!v) { vardi = false; return; }
+    a.group.matrix.decompose(P, Q, S);
+    if (!vardi) { g.position.copy(P); g.quaternion.copy(Q); g.scale.copy(S); vardi = true; return; }
+    const boy = Math.max(1e-6, S.x);
+    const yol = g.position.distanceTo(P) / boy, aci = g.quaternion.angleTo(Q);
+    const hiz = Math.min(1, Math.max(yol / 0.06, aci / 0.12));   // 0 = jitter, 1 = real movement
+    const k = 1 - Math.exp(-dt * (7 + 33 * hiz));
+    g.position.lerp(P, k); g.quaternion.slerp(Q, k); g.scale.lerp(S, k);
+  });
+  return g;
+}
+
 /* ---------- video / transparent video ---------- */
-function videoKur(a, e, video) {
+function videoKur(a, g, e, video) {
   let mesh, gor = false, kayip = 0;
   if (e.tip === 'alfa') mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, e.oran), alfaMalzeme(video));
   else { const t = new THREE.VideoTexture(video); t.colorSpace = THREE.SRGBColorSpace; mesh = plane(1, e.oran, t, 0); }
-  a.group.add(mesh);
+  g.add(mesh);
   a.onTargetFound = () => {
     gor = true; bul(true); ipucu(''); $('ses').hidden = !e.ses;
     // a one-shot animation starts over when you come back after a while
@@ -249,9 +278,9 @@ function videoKur(a, e, video) {
 }
 
 /* ---------- Kat Kat ---------- */
-function katKur(a1, e, ad) {
+function katKur(a1, g, e, ad) {
   const ARA = e.ara || 0.11, DERIN = (e.katman.length - 1) * ARA;
-  const kg = new THREE.Group(), ic = new THREE.Group(); kg.add(ic); a1.group.add(kg);
+  const kg = new THREE.Group(), ic = new THREE.Group(); kg.add(ic); g.add(kg);
   const butun = plane(1, e.oran, tex(`hedef/${ad}.jpg${V}`), 0); butun.renderOrder = 0; ic.add(butun);
   const kats = e.katman.map(([k, op], i) => {
     const m = plane(1, e.oran, tex(`${e.klasor || 'katman/'}${k}.webp${V}`), 0);
@@ -279,7 +308,7 @@ function katKur(a1, e, ad) {
   const birak = sessiz => {
     if (!elde) return;
     elde = false; ic.position.z = 0;
-    a1.group.add(kg); kg.position.set(0, 0, 0); kg.rotation.set(0, 0, 0); kg.scale.set(1, 1, 1);
+    g.add(kg); kg.position.set(0, 0, 0); kg.rotation.set(0, 0, 0); kg.scale.set(1, 1, 1);
     $('elle').textContent = 'ELİNE AL';
     if (!sessiz) { gor = a1.group.visible; if (!gor) { hedef = 0; acik = 0; $('elle').hidden = true; bul(false); } else ipucu(''); }
   };
@@ -339,6 +368,7 @@ function dongu() {
   renderer.setAnimationLoop(() => {
     if (!calisiyor) return;
     const dt = Math.min(saat.getDelta(), .05);
+    yumusatlar.forEach(f => f(dt));
     sahne.forEach(f => f(dt));
     renderer.render(scene, camera);
   });
