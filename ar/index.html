@@ -19,6 +19,9 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 .kat .amb{width:52vw;max-width:260px}
 #giris{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:calc(env(safe-area-inset-top) + 18px);padding-bottom:40px}
 .cz{position:relative;display:block}.cz>img{display:block;width:100%;height:auto}.cz>img.c{position:absolute;inset:0;height:100%}
+.ana-btn{display:block;width:64vw;max-width:320px;flex-shrink:0;-webkit-touch-callout:none;touch-action:manipulation;transition:transform .15s}
+.ana-btn img{display:block;width:100%;height:auto}
+.ana-btn:active{transform:scale(.95)}
 .ar-banner{width:86vw;max-width:440px;height:auto}.ar-yazi{width:76vw;max-width:380px;height:auto}
 .ar-baloncuk{width:72vw;max-width:340px;height:auto;margin-top:10px}
 .uyari{font-size:3.6vw!important;max-width:340px!important;color:#666;text-transform:lowercase;line-height:1.5!important}
@@ -72,7 +75,7 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 <script>
 /* eski kopya koruması (ortak.js'deki gibi): tarayıcı bu sayfanın eski halini tuttuysa bir kere yenile.
    SURUM her güncellemede surum.txt ile aynı değere çekilir. */
-window.SURUM = '2611300405';
+window.SURUM = '2612070430';
 fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
   t = t.trim(); if (!t || t === window.SURUM) return;
   let son = 0; try { son = +sessionStorage.getItem('suat-yenile') || 0; } catch (e) {}
@@ -93,6 +96,7 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
 <div id="ar"></div>
 
 <div class="kat" id="giris">
+  <a class="ana-btn" href="../" aria-label="Ana sayfaya dön"><img src="../img/ui/anasayfa-tabela.png" alt="Ana sayfa" width="874" height="294"></a>
   <img class="ar-banner" src="../img/ui/ar-banner.png" alt="suatilyus iftiharla sunar moruk" width="1100" height="238">
   <img class="ar-yazi" src="../img/ui/ar-yazi.png" alt="Bazı basılı işleri canlandırır…" width="1000" height="224">
   <button class="basla-btn" id="basla" type="button" aria-label="Başla: kamerayı aç"><img src="../img/ui/ar-basla.png" alt="Başla" width="886" height="889"></button>

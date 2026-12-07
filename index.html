@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=2611300405">
+<link rel="stylesheet" href="ortak.css?v=2612070430">
 <style>
 :root{--pink:#fd225a;--ink:#111}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -82,6 +82,10 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
 .nt.tasar.sonda::after{opacity:0}
 .nt small{display:block;margin-top:1.4cqw;font-size:3.2cqw;color:#7a5a12}
 .nt.tek{grid-column:1/-1;width:62%;justify-self:center}
+/* only the first 4 notes show; DEVAMI opens the rest */
+.ntl:not(.acik) .nt.fazla{display:none}
+.btn.txt.devami{width:auto;min-width:36cqw;margin:7cqw auto 0;background:#fff;padding:0 4cqw}
+.btn.txt.devami[hidden]{display:none}
 .divider2{margin-top:14.5cqw}
 .soon{width:42cqw;margin-top:2.5cqw;animation:wobble 3s ease-in-out infinite}
 @keyframes wobble{50%{transform:rotate(-2.5deg) scale(1.03)}}
@@ -90,7 +94,7 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
-<body>
+<body data-kose>
 <main class="page">
   <h1 class="sr">Hoşgeldin moruk — Suatilyus'un şahsi sayfası</h1>
   <div class="header cz"><img class="c" src="img/header-c.png" alt=""><img src="img/header.png" alt="Hoşgeldin moruk · Suatilyus'un şahsi sayfası · V-01" width="814" height="215"></div>
@@ -114,11 +118,11 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
     <button class="send" type="submit" aria-label="Gönder"></button>
   </form>
 
-  <section class="notlar" id="notlar" hidden aria-label="Bırakılan notlar"><h2>BIRAKILAN NOTLAR</h2><div class="ntl" id="ntList"></div></section>
+  <section class="notlar" id="notlar" hidden aria-label="Bırakılan notlar"><h2>BIRAKILAN NOTLAR</h2><div class="ntl" id="ntList"></div><button class="btn txt devami" id="ntDevam" type="button" aria-controls="ntList" aria-expanded="false" hidden>DEVAMI ↓</button></section>
   <div class="divider divider2 cz" id="uygulamalar"><img class="c" src="img/divider-c.png" alt=""><img src="img/divider.png" alt="" width="1062" height="54"></div>
   <img class="soon" src="img/ui/cok-yakinda-app.png" alt="Çok yakında: Naber Moruk — suatilyus app!" width="455" height="458">
 </main>
-<script src="ortak.js?v=2611300405"></script>
+<script src="ortak.js?v=2612070430"></script>
 <script>
 /* home buttons come from veri/site.json (control panel) */
 (function koseTasi(n){n=n||0;const k=document.querySelector('.kose'),h=document.querySelector('.header');
@@ -161,14 +165,22 @@ const say=(m,ok)=>suat.toast(m,ok);
 let KUTU=null;
 suat.veri().then(d=>{
   KUTU=d.notKutusu||null;
-  const N=(d.notlar||[]);
+  const N=(d.notlar||[]),ILK=4;
   if(N.length){document.getElementById('notlar').hidden=false;
     const PIN=['kirmizi','mavi','yesil','pembe','mor','siyah'];
     document.getElementById('ntList').innerHTML=N.map((n,i)=>{const rot=((i*37)%7-3)*0.7;
-      return `<div class="nt${N.length%2&&i===N.length-1?' tek':''}" style="background-image:url(img/ui/not-kart-${PIN[i%PIN.length]}.png);transform:rotate(${rot}deg)"><div class="nt-y">${suat.esc(n.metin)}<small>${n.kim?'@'+suat.esc(n.kim.replace(/^@/,''))+' · ':''}${suat.esc(n.tarih||'')}</small></div></div>`}).join('');
+      return `<div class="nt${i>=ILK?' fazla':''}" style="background-image:url(img/ui/not-kart-${PIN[i%PIN.length]}.png);transform:rotate(${rot}deg)"><div class="nt-y">${suat.esc(n.metin)}<small>${n.kim?'@'+suat.esc(n.kim.replace(/^@/,''))+' · ':''}${suat.esc(n.tarih||'')}</small></div></div>`}).join('');
     /* mark notes whose text is longer than the card */
     const isaretle=()=>document.querySelectorAll('#ntList .nt').forEach(nt=>{const y=nt.firstElementChild;const t=y.scrollHeight>y.clientHeight+2;nt.classList.toggle('tasar',t);
       if(t&&!y.dataset.dinle){y.dataset.dinle=1;y.addEventListener('scroll',()=>nt.classList.toggle('sonda',y.scrollTop+y.clientHeight>=y.scrollHeight-4),{passive:true});}});
+    /* odd number of visible notes: centre the last one */
+    const L=document.getElementById('ntList'),D=document.getElementById('ntDevam');
+    const tekle=()=>{const g=[...L.querySelectorAll('.nt')].filter(n=>L.classList.contains('acik')||!n.classList.contains('fazla'));
+      L.querySelectorAll('.nt').forEach(n=>n.classList.remove('tek'));if(g.length%2)g[g.length-1].classList.add('tek');};
+    if(N.length>ILK){D.hidden=false;D.addEventListener('click',()=>{const a=L.classList.toggle('acik');
+      D.textContent=a?'TOPLA ↑':'DEVAMI ↓';D.setAttribute('aria-expanded',a);tekle();requestAnimationFrame(isaretle);
+      if(!a)document.getElementById('notlar').scrollIntoView({behavior:'smooth'});});}
+    tekle();
     requestAnimationFrame(isaretle);if(document.fonts)document.fonts.ready.then(isaretle);addEventListener('resize',isaretle);}
 });
 document.getElementById('note').addEventListener('submit',async e=>{

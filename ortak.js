@@ -40,9 +40,10 @@ document.addEventListener('click', e => {
   if (a) { e.preventDefault(); yakinda(); }
 });
 
-/* corner menu: dil / giriş → kayıt ol · giriş yap · (gizli) müdüriyet · dil */
+/* corner menu: dil / giriş → kayıt ol · giriş yap · (gizli) müdüriyet · dil
+   Only the home page has it (hidden, opened by holding V-01); every other page shows no corner. */
 function kose() {
-  if (document.body.dataset.nokose != null) return;
+  if (document.body.dataset.kose == null) return;
   const u = n => ROOT + 'img/ui/' + n + '.png';
   let known = false; try { known = localStorage.getItem('suat-mud') === '1'; } catch (e) {}
   const k = document.createElement('nav'); k.className = 'kose'; k.setAttribute('aria-label', 'Dil ve giriş');
