@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 #bekle img{width:86vw;max-width:440px;height:auto;animation:salla 2.2s ease-in-out infinite;transform-origin:30% 70%}
 @keyframes salla{50%{transform:translateY(-8px) rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){.basla-btn,#bekle img{animation:none}}
-.hedefler{flex-wrap:wrap;gap:8px;margin-top:10px}.hedefler a{display:flex;align-items:center;width:calc((100vw - 82px)/5);max-width:96px;border:3px solid #111;border-radius:10px;overflow:hidden;background:#fff}
+.hedefler{flex-wrap:wrap;gap:8px;margin-top:10px}.hedefler a{display:flex;align-items:center;width:calc((100vw - 82px)/3);max-width:96px;border:3px solid #111;border-radius:10px;overflow:hidden;background:#fff}
 .hedefler a{aspect-ratio:3/4.4}.hedefler img{width:100%;height:100%;object-fit:cover;display:block}
 .kucuk{font-size:3.8vw!important;color:#666}
 .geri{font-family:"suat-skinny",sans-serif;color:#111;font-size:5vw;text-decoration:underline}
@@ -103,6 +103,7 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
     <a data-ad="naber" href="hedef/naber.jpg" target="_blank" rel="noopener"><img src="hedef/naber-temiz.jpg" alt="Çizim 3: N'aber Moruk"></a>
     <a data-ad="uyku" href="hedef/uyku.jpg" target="_blank" rel="noopener"><img src="hedef/uyku.jpg" alt="Çizim 4"></a>
     <a data-ad="iskelet" href="hedef/iskelet.jpg" target="_blank" rel="noopener"><img src="hedef/iskelet.jpg" alt="Çizim 5: İskelet"></a>
+    <a data-ad="pafkuf" href="hedef/pafkuf.jpg" target="_blank" rel="noopener"><img src="hedef/pafkuf.jpg" alt="Çizim 6: Power Pafkuf"></a>
   </div>
   <img class="ar-serit" src="../img/ui/ar-serit.png" alt="Şimdilik çalışan çizimler bunlar, yakında artacak" width="1311" height="185">
   <p class="uyari" id="izinNot" hidden>safari her seferinde kamera izni sormasın diye: adres çubuğundaki <span class="kor">aA</span> → web sitesi ayarları → kamera → izin ver.</p>
@@ -146,14 +147,15 @@ const ESER = {
     ['1-zemin', 1], ['2-agaclar', 1], ['3-yapraklar', 1], ['4-toprak', 1], ['5-kurt', 1], ['6-adam', 1], ['7-yaprak-on', 1], ['8-kurt-sag', 1]] },
   iskelet: { tip: 'kat', oran: 1344 / 1000, klasor: 'katman/iskelet/', ara: 0.17, katman: [
     ['1-zemin', 1], ['2-iskelet', 1], ['3-yazi', 1]] },
+  pafkuf: { tip: 'video', video: 'medya/pafkuf.mp4', oran: 720 / 620, dongu: false, ses: true },
 };
-const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet'];
+const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf'];   // derle.html compiles hedefler.mind in this same order
 
 const $ = id => document.getElementById(id);
 const tek = new URLSearchParams(location.search).get('d');
 const LISTE = tek && ESER[tek] ? [tek] : TUM;
 const V = '?v=' + (window.SURUM || '');          // so a new .mind / layer never comes from an old cache
-const MIND = (tek && ESER[tek] ? `./hedef-${tek}.mind` : './hedefler.mind') + V;
+const MIND = (tek && ESER[tek] ? `./hedef-${tek}.mind` : './hedefler.mind') + V + '-m6';   // -m6: 6-drawing .mind, never the cached 5-drawing one
 // start screen: only the drawings this link knows
 document.querySelectorAll('.hedefler a').forEach(a => { if (!LISTE.includes(a.dataset.ad)) a.remove(); });
 
