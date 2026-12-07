@@ -75,7 +75,7 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 <script>
 /* eski kopya koruması (ortak.js'deki gibi): tarayıcı bu sayfanın eski halini tuttuysa bir kere yenile.
    SURUM her güncellemede surum.txt ile aynı değere çekilir. */
-window.SURUM = '2612070430';
+window.SURUM = '2612070445';
 fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
   t = t.trim(); if (!t || t === window.SURUM) return;
   let son = 0; try { son = +sessionStorage.getItem('suat-yenile') || 0; } catch (e) {}
@@ -107,7 +107,7 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
     <a data-ad="naber" href="hedef/naber.jpg" target="_blank" rel="noopener"><img src="hedef/naber-temiz.jpg" alt="Çizim 3: N'aber Moruk"></a>
     <a data-ad="uyku" href="hedef/uyku.jpg" target="_blank" rel="noopener"><img src="hedef/uyku.jpg" alt="Çizim 4"></a>
     <a data-ad="iskelet" href="hedef/iskelet.jpg" target="_blank" rel="noopener"><img src="hedef/iskelet.jpg" alt="Çizim 5: İskelet"></a>
-    <a data-ad="pafkuf" href="hedef/pafkuf.jpg" target="_blank" rel="noopener"><img src="hedef/pafkuf.jpg" alt="Çizim 6: Power Pafkuf"></a>
+    <a data-ad="pafkuf" href="hedef/pafkuf-kart.jpg" target="_blank" rel="noopener"><img src="hedef/pafkuf-kart.jpg" alt="Çizim 6: Power Pafkuf"></a>
   </div>
   <img class="ar-serit" src="../img/ui/ar-serit.png" alt="Şimdilik çalışan çizimler bunlar, yakında artacak" width="1311" height="185">
   <p class="uyari" id="izinNot" hidden>safari her seferinde kamera izni sormasın diye: adres çubuğundaki <span class="kor">aA</span> → web sitesi ayarları → kamera → izin ver.</p>
@@ -151,7 +151,10 @@ const ESER = {
     ['1-zemin', 1], ['2-agaclar', 1], ['3-yapraklar', 1], ['4-toprak', 1], ['5-kurt', 1], ['6-adam', 1], ['7-yaprak-on', 1], ['8-kurt-sag', 1]] },
   iskelet: { tip: 'kat', oran: 1344 / 1000, klasor: 'katman/iskelet/', ara: 0.17, katman: [
     ['1-zemin', 1], ['2-iskelet', 1], ['3-yazi', 1]] },
-  pafkuf: { tip: 'video', video: 'medya/pafkuf.mp4', oran: 720 / 620, dongu: false, ses: true },
+  // kirp: the printed card shows only this part of hedef/pafkuf.jpg (867x1008 px: x 90-757, y 38-979) -> video is cut to it
+  // kontur: the card's white frame, in units of the drawing's width (13.5 px / 867)
+  pafkuf: { tip: 'video', video: 'medya/pafkuf.mp4', oran: 1008 / 867, dongu: false, ses: true,
+            kirp: { sol: 90 / 867, sag: 757 / 867, ust: 38 / 1008, alt: 979 / 1008 }, kontur: 0.0156 },
 };
 const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf'];   // derle.html compiles hedefler.mind in this same order
 
@@ -201,7 +204,13 @@ const katim = () => katlar.find(k => k.elde()) || katlar.find(k => k.gor()) || n
 $('basla').onclick = async () => {
   $('basla').disabled = true;
   $('bekle').hidden = false;
-  for (const v of seslenen()) { try { await v.play(); v.pause(); v.currentTime = 0; } catch (e) {} }
+  // sound on from the start: unlock each video with sound inside this tap (iOS allows it only here); muted fallback if refused
+  await Promise.all(Object.entries(VIDEO).map(async ([ad, v]) => {   // all started in the same instant of the tap
+    v.muted = !ESER[ad].ses;
+    try { await v.play(); } catch (err) { v.muted = true; try { await v.play(); } catch (e2) {} }
+    v.pause(); v.currentTime = 0;
+  }));
+  $('ses').textContent = seslenen().some(v => !v.muted) ? 'SESİ KAPAT' : 'SESİ AÇ';
   try {
     if (!mind) kur();
     await mind.start();
@@ -268,9 +277,25 @@ function yumusat(a) {
 /* ---------- video / transparent video ---------- */
 function videoKur(a, g, e, video) {
   let mesh, gor = false, kayip = 0;
-  if (e.tip === 'alfa') mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, e.oran), alfaMalzeme(video));
-  else { const t = new THREE.VideoTexture(video); t.colorSpace = THREE.SRGBColorSpace; mesh = plane(1, e.oran, t, 0); }
+  // area of the drawing the video covers (whole drawing, or only the printed part)
+  const K = e.kirp || { sol: 0, sag: 1, ust: 0, alt: 1 };
+  const gen = K.sag - K.sol, boy = (K.alt - K.ust) * e.oran;
+  if (e.tip === 'alfa') mesh = new THREE.Mesh(new THREE.PlaneGeometry(gen, boy), alfaMalzeme(video));
+  else {
+    const t = new THREE.VideoTexture(video); t.colorSpace = THREE.SRGBColorSpace;
+    t.repeat.set(gen, K.alt - K.ust); t.offset.set(K.sol, 1 - K.alt);   // show only the printed part of the video
+    mesh = plane(gen, boy, t, 0);
+  }
+  mesh.position.set((K.sol + K.sag) / 2 - .5, (.5 - (K.ust + K.alt) / 2) * e.oran, 0);
   g.add(mesh);
+  /* kontur: white outline around the video (thickness = share of the drawing's width) */
+  let cizgi = null;
+  if (e.kontur) {
+    const t = e.kontur;
+    cizgi = new THREE.Mesh(new THREE.PlaneGeometry(gen + 2 * t, boy + 2 * t),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    cizgi.position.copy(mesh.position); cizgi.position.z = -0.001; cizgi.renderOrder = -1; mesh.renderOrder = 1; g.add(cizgi);
+  }
   a.onTargetFound = () => {
     gor = true; bul(true); ipucu(''); $('ses').hidden = !e.ses;
     // a one-shot animation starts over when you come back after a while
@@ -280,7 +305,7 @@ function videoKur(a, g, e, video) {
   a.onTargetLost = () => { gor = false; kayip = Date.now(); video.pause(); bul(false); };
   const opak = v => e.tip === 'alfa' ? (mesh.material.uniforms.op.value = v) : (mesh.material.opacity = v);
   const simdi = () => e.tip === 'alfa' ? mesh.material.uniforms.op.value : mesh.material.opacity;
-  sahne.push(dt => opak(simdi() + ((gor && video.readyState >= 2 ? 1 : 0) - simdi()) * Math.min(1, dt * 8)));
+  sahne.push(dt => { opak(simdi() + ((gor && video.readyState >= 2 ? 1 : 0) - simdi()) * Math.min(1, dt * 8)); if (cizgi) cizgi.material.opacity = simdi(); });
 }
 
 /* ---------- Kat Kat ---------- */
@@ -386,8 +411,9 @@ function bul(var_) {
 }
 
 $('ses').onclick = () => {
-  const ac = seslenen().some(v => v.muted);
-  seslenen().forEach(v => { v.muted = !ac; });
+  const sesli = Object.entries(VIDEO).filter(([ad]) => ESER[ad].ses).map(([, v]) => v);
+  const ac = sesli.some(v => v.muted);
+  sesli.forEach(v => { v.muted = !ac; });
   seslenen().forEach(v => { if (!v.paused) v.play().catch(() => {}); });
   $('ses').textContent = ac ? 'SESİ KAPAT' : 'SESİ AÇ';
 };
