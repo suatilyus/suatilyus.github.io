@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up moruk — suatilyus</title>
+<link rel="icon" href="../../img/icon-192.png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.json">
+<link rel="stylesheet" href="../../ortak.css?v=2612090910">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atölye tezgâhı, sakin ve elle çizilmiş
+   IDEA: matbaa prova masası; bardak ortada döner
+   PICTURE: büyük döner bardak, sahnenin tamamı
+   COLOUR and TYPE: krem kâğıt, mürekkep siyahı, kraft turuncu; suat-skinny + Hanken Grotesk
+   LAYOUT: sahne solda büyük, kontroller sağda; telefonda alt alta */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d1a17);--panel:light-dark(#fbf7f1,#28241f);--ink:light-dark(#2a221c,#f1ebe3);--muted:light-dark(#6d6158,#b4a99e);--line:light-dark(#ddd2c4,#3d3731);--soft:light-dark(#f2ebe1,#322d27);--acc:#d9632b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,14px);display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:920px){.wrap{grid-template-columns:minmax(0,1fr) 330px;align-items:start}}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font:400 clamp(38px,6vw,56px)/1 "suat-skinny","Patrick Hand",sans-serif;margin:0;letter-spacing:.02em}
+.geri-ust{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:15px;min-height:44px}
+header p{margin:0;color:var(--muted);max-width:60ch}
+.stage{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1/1;touch-action:none;cursor:grab;background:#e9e2d8}
+.stage:active{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .tip{position:absolute;left:12px;bottom:10px;font-size:13px;color:#5b5048;background:rgba(255,255,255,.7);padding:4px 10px;border-radius:99px;pointer-events:none}
+.stage.drag::after{content:"Bırak, saralım";position:absolute;inset:12px;border:2px dashed var(--acc);border-radius:14px;display:grid;place-items:center;background:rgba(217,99,43,.1);color:var(--acc);font-weight:700;font-size:20px}
+.checker{background-image:conic-gradient(#ddd 25%,#f7f7f7 0 50%,#ddd 0 75%,#f7f7f7 0);background-size:24px 24px}
+</style>
+<div class="wrap">
+<header><a class="geri-ust" href="../index.html">← uygulamalar</a></header>
+<header><h1>MOCK-UP MORUK</h1><p>Açılım tasarımını yükle, kapaklı kâğıt bardağa sarılsın. Sürükleyerek tam tur çevir.</p></header>
+
+<div class="stage" id="stage"><canvas id="cv" aria-label="Döner bardak önizlemesi"></canvas><span class="tip" id="tip">← sürükle →</span></div>
+
+<style>
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:18px}
+@media(min-width:920px){.panel{position:sticky;top:16px}}
+.btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:10px 14px;font:600 15px/1.1 inherit;font-family:inherit;cursor:pointer;width:100%;display:flex;justify-content:center;align-items:center;gap:8px}
+.btn.primary{background:var(--acc);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btns{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.btns .btn:first-child{grid-column:1/-1}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.group{display:grid;gap:8px}
+.group>span{font-weight:700;font-size:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 14px/1.2 inherit;font-family:inherit;min-height:38px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.row label{display:flex;justify-content:space-between;font-size:14px}
+.row output{color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.sws{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.status{font-size:13px;color:var(--muted);min-height:1.3em;margin:0}
+.size{font-size:13px;color:var(--muted);margin:0}
+.size b{color:var(--ink);white-space:nowrap}
+.tune{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.tune summary{font-weight:700;font-size:14px;cursor:pointer;min-height:32px;list-style-position:outside}
+.tune[open]{gap:6px}.tune .btn{margin-top:6px}
+input[type=range]:disabled{opacity:.4}
+</style>
+<aside class="panel">
+  <div>
+    <button class="btn primary" id="upBtn" type="button">Tasarımı yükle</button>
+    <input id="file" type="file" accept="image/*" hidden>
+    <p class="hint">Düz açılım ya da yay kalıp (kırmızı kesim çizgisi görünürse kendisi tanır). Oturmazsa İnce ayar'dan düzelt; ayarlar her boy için bu cihazda saklanır.</p>
+  </div>
+
+  <div class="group"><span>Boy</span>
+    <div class="seg" id="sizeSeg">
+      <button type="button" data-v="8" aria-pressed="true">8 oz</button>
+      <button type="button" data-v="12" aria-pressed="false">12 oz</button>
+      <button type="button" data-v="16" aria-pressed="false">16 oz</button>
+    </div>
+    <p class="size" id="sizeTxt"></p>
+  </div>
+
+  <div class="group"><span>Dosya</span>
+    <div class="seg" id="kindSeg">
+      <button type="button" data-v="flat" aria-pressed="true">Düz açılım</button>
+      <button type="button" data-v="fan" aria-pressed="false">Yay kalıp</button>
+    </div>
+  </div>
+
+  <details class="tune" id="tune" open>
+    <summary>İnce ayar · <span id="tuneFor">12 oz</span> için kaydedilir</summary>
+    <div class="row"><label for="dt">Üst çap <output id="dtO"></output></label><input id="dt" type="range" min="50" max="110" step="0.5"></div>
+    <div class="row"><label for="db">Alt çap <output id="dbO"></output></label><input id="db" type="range" min="40" max="100" step="0.5"></div>
+    <div class="row"><label for="hh">Boy <output id="hhO"></output></label><input id="hh" type="range" min="60" max="180" step="0.5"></div>
+    <div class="row"><label for="sx">Tasarım genişliği <output id="sxO"></output></label><input id="sx" type="range" min="50" max="150" step="0.5"></div>
+    <div class="row"><label for="sy">Tasarım yüksekliği <output id="syO"></output></label><input id="sy" type="range" min="50" max="150" step="0.5"></div>
+    <div class="row"><label for="ox">Yatay kaydır <output id="oxO"></output></label><input id="ox" type="range" min="-50" max="50" step="0.5"></div>
+    <div class="row"><label for="oy">Dikey kaydır <output id="oyO"></output></label><input id="oy" type="range" min="-30" max="30" step="0.5"></div>
+    <button class="btn ghost" id="resetBtn" type="button">Bu boyu sıfırla</button>
+  </details>
+
+  <div class="group">
+    <div class="row"><label for="cover">Sarma <output id="coverO"></output></label><input id="cover" type="range" min="90" max="360" step="5" value="360"></div>
+    <div class="row"><label for="tilt">Bakış açısı <output id="tiltO"></output></label><input id="tilt" type="range" min="0" max="35" step="1" value="14"></div>
+    <div class="row"><label for="gloss">Parlaklık <output id="glossO"></output></label><input id="gloss" type="range" min="0" max="100" step="1" value="30"></div>
+  </div>
+
+  <div class="group"><span>Dönüş</span>
+    <div class="seg" id="spinSeg">
+      <button type="button" data-v="on" aria-pressed="true">Kendi dönsün</button>
+      <button type="button" data-v="off" aria-pressed="false">Dursun</button>
+    </div>
+  </div>
+
+  <div class="group"><span>Kâğıt</span>
+    <div class="sws" id="paperSw">
+      <button class="sw" type="button" data-c="#f7f3ec" style="background:#f7f3ec" aria-label="Beyaz" aria-pressed="false"></button>
+      <button class="sw" type="button" data-c="#efe4d2" style="background:#efe4d2" aria-label="Krem" aria-pressed="true"></button>
+      <button class="sw" type="button" data-c="#c89a68" style="background:#c89a68" aria-label="Kraft" aria-pressed="false"></button>
+      <button class="sw" type="button" data-c="#262422" style="background:#262422" aria-label="Siyah" aria-pressed="false"></button>
+    </div>
+  </div>
+
+  <div class="group"><span>Kapak</span>
+    <div class="sws" id="lidSw">
+      <button class="sw" type="button" data-c="#f2f0ee" style="background:#f2f0ee" aria-label="Beyaz kapak" aria-pressed="true"></button>
+      <button class="sw" type="button" data-c="#2b2a29" style="background:#2b2a29" aria-label="Siyah kapak" aria-pressed="false"></button>
+      <button class="sw" type="button" data-c="#b98d5f" style="background:#b98d5f" aria-label="Kraft kapak" aria-pressed="false"></button>
+    </div>
+  </div>
+
+  <div class="group"><span>Arka plan</span>
+    <div class="sws" id="bgSw">
+      <button class="sw" type="button" data-c="#e9e2d8" style="background:#e9e2d8" aria-label="Açık bej" aria-pressed="true"></button>
+      <button class="sw" type="button" data-c="#cfe3da" style="background:#cfe3da" aria-label="Mint" aria-pressed="false"></button>
+      <button class="sw" type="button" data-c="#f2c9b4" style="background:#f2c9b4" aria-label="Şeftali" aria-pressed="false"></button>
+      <button class="sw" type="button" data-c="#24272b" style="background:#24272b" aria-label="Koyu" aria-pressed="false"></button>
+      <button class="sw checker" type="button" data-c="none" aria-label="Şeffaf" aria-pressed="false"></button>
+      <input type="color" id="bgPick" value="#e9e2d8" aria-label="Özel renk">
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="btns">
+      <button class="btn ghost" id="pngBtn" type="button">PNG indir (2000×2000)</button>
+      <button class="btn ghost" id="vidBtn" type="button">360° video</button>
+      <button class="btn ghost" id="tplBtn" type="button">Çizim şablonu</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </div>
+</aside>
+</div>
+<a class="alt-geri" href="../index.html" aria-label="Geri dön" style="margin-bottom:40px"><img src="../../img/ui/geri-tabela.png" alt="Geri" width="800" height="536"></a>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;place-items:center;padding:24px;z-index:10}
+.sheet.open{display:grid}
+.sheet figure{margin:0;max-width:520px;width:100%;text-align:center;color:#fff}
+.sheet img,.sheet video{width:100%;border-radius:12px;display:block;background:#fff}
+.sheet figcaption{margin:12px 0}
+.sheet .btn{max-width:200px;margin:0 auto}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Çıktı">
+  <figure><div id="sheetBody"></div><figcaption>Uzun basıp ya da sağ tıklayıp kaydedebilirsin.</figcaption><button class="btn primary" id="sheetClose" type="button">Kapat</button></figure>
+</div>
+
+<script>
+{
+// fan dieline measured from the print file (page 2732×1931, angles in degrees from vertical)
+const K={W:2732,H:1931,cx:1335.7,cy:4366,Rtop:3945,Rgrid:3255,Rbot:3170,a0:-16.6,a1:15.55,aCut:16.6};
+K.th=(K.a1-K.a0)*Math.PI/180;
+const kr=R=>R*K.th/(2*Math.PI),kmm=45/kr(K.Rtop);
+const DEF={8:{dt:80,db:56,hh:93,sx:100,sy:100,ox:0,oy:0},12:{dt:90,db:60,hh:110,sx:100,sy:100,ox:0,oy:0},16:{dt:90,db:60,hh:135,sx:100,sy:100,ox:0,oy:0}};
+const KEY='bardak360.ayar.v1';
+let ADJ={};try{ADJ=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ADJ={}}
+const adj=()=>{const d=DEF[S.size];return Object.assign({},d,ADJ[S.size]||{})};
+function saveAdj(){try{localStorage.setItem(KEY,JSON.stringify(ADJ))}catch(e){}}
+const SIZES={};['8','12','16'].forEach(k=>Object.defineProperty(SIZES,k,{get(){const a=Object.assign({},DEF[k],ADJ[k]||{});return{rt:a.dt/2,rb:a.db/2,h:a.hh}}}));
+const S={size:8,cover:360,tilt:14,gloss:.3,yaw:0,spin:true,paper:'#efe4d2',lid:'#f2f0ee',bg:'#e9e2d8',img:null,fan:null,kind:'flat',fanTex:null};
+const D2R=Math.PI/180, N=96;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const tex=document.createElement('canvas');let texData=null;const layer=document.createElement('canvas');
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+function hexRgb(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]}
+function mix(h,k){const c=hexRgb(h);return'#'+c.map(x=>Math.round(clamp(k>0?x+(255-x)*k:x*(1+k),0,255)).toString(16).padStart(2,'0')).join('')}
+
+function placeholder(g,W,H){
+  g.fillStyle=S.paper;g.fillRect(0,0,W,H);
+  const cols=['#d9632b','#2a221c','#3f8f7a','#e9b44c'];
+  g.lineCap='round';
+  for(let i=0;i<8;i++){
+    const x=(i+.5)*W/8;g.strokeStyle=cols[i%4];g.lineWidth=H*.025;
+    g.beginPath();for(let t=0;t<=20;t++){const y=H*.12+t*H*.76/20;g.lineTo(x+Math.sin(t*.9+i)*W*.012,y)}g.stroke();
+  }
+  g.fillStyle=S.paper;g.fillRect(W*.3,H*.3,W*.4,H*.4);
+  g.fillStyle='#2a221c';g.textAlign='center';g.textBaseline='middle';
+  g.font=Math.round(H*.13)+'px "suat-hand", "Patrick Hand", cursive';g.fillText('tasarımını yükle',W/2,H*.44);
+  g.font='600 '+Math.round(H*.055)+'px "Hanken Grotesk", sans-serif';g.fillStyle='#6d6158';g.fillText('ön yüz · 360°',W/2,H*.58);
+  g.font='600 '+Math.round(H*.05)+'px "Hanken Grotesk", sans-serif';
+  [['arka',0.02],['sol',.25],['sağ',.75],['arka',.98]].forEach(([t,u])=>{g.textAlign=u<.1?'left':u>.9?'right':'center';g.fillStyle='#2a221c';g.fillText(t,W*u,H*.93)});
+}
+function buildTex(){
+  const sz=SIZES[S.size];const ratio=Math.PI*(sz.rt+sz.rb)/sz.h;
+  const H=900,W=Math.round(H*ratio);tex.width=W;tex.height=H;
+  const g=tex.getContext('2d');g.fillStyle=S.paper;g.fillRect(0,0,W,H);
+  const A=adj(),src=S.img?(S.kind==='fan'?S.fanTex:S.img):null;
+  if(src){
+    const cw=W*(S.kind==='fan'?1:S.cover/360)*A.sx/100,ch=H*A.sy/100,x0=(W-cw)/2+A.ox/100*W,y0=(H-ch)/2+A.oy/100*H;
+    for(const dx of[-W,0,W])g.drawImage(src,x0+dx,y0,cw,ch);
+  }else{const cw=W*S.cover/360,x0=(W-cw)/2;const t=document.createElement('canvas');t.width=Math.round(cw);t.height=H;placeholder(t.getContext('2d'),t.width,H);g.drawImage(t,x0,0)}
+  texData=g.getImageData(0,0,W,H);
+  $('cover').disabled=S.kind==='fan';
+  $('sizeTxt').innerHTML='Üst <b>Ø'+(sz.rt*2)+'</b> · alt <b>Ø'+(sz.rb*2)+'</b> · boy <b>'+sz.h+' mm</b> · açılım oranı <b>'+ratio.toFixed(2)+' : 1</b>';
+}
+
+// find where the fan sits in any uploaded file: red cut line → circle fit; otherwise content box = bleed box
+const BLEED={x0:181,x1:2403,y0:393,y1:1256};
+function detectFan(im){
+  const iw=im.width,ih=im.height,k=Math.min(1,2000/Math.max(iw,ih)),w=Math.round(iw*k),h=Math.round(ih*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data;
+  const top=new Int32Array(w).fill(-1);let n=0,rx0=w,rx1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]>60&&d[i]>140&&d[i]-d[i+1]>16&&d[i]-d[i+2]>16&&Math.abs(d[i+1]-d[i+2])<40){n++;if(top[x]<0)top[x]=y;if(x<rx0)rx0=x;if(x>rx1)rx1=x}}
+  if(n>150&&rx1-rx0>w*.3){
+    const a=Math.ceil(rx0+(rx1-rx0)*.22),b=Math.floor(rx0+(rx1-rx0)*.78);
+    const pts=[];for(let x=a;x<b;x++){if(top[x]<0)continue;
+      const win=[];for(let j=Math.max(a,x-30);j<Math.min(b,x+30);j++)if(top[j]>=0)win.push(top[j]);
+      win.sort((p,q)=>p-q);if(Math.abs(top[x]-win[win.length>>1])<=4)pts.push([x,top[x]])}
+    let S11=0,S12=0,S13=0,S22=0,S23=0,S33=0,B1=0,B2=0,B3=0;
+    for(const[x,y]of pts){const r=[2*x,2*y,1],bb=x*x+y*y;
+      S11+=r[0]*r[0];S12+=r[0]*r[1];S13+=r[0];S22+=r[1]*r[1];S23+=r[1];S33+=1;B1+=r[0]*bb;B2+=r[1]*bb;B3+=bb}
+    const M=[[S11,S12,S13],[S12,S22,S23],[S13,S23,S33]],B=[B1,B2,B3];
+    const det3=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+    const D=det3(M);
+    if(Math.abs(D)>1e-9){
+      const sol=[0,1,2].map(j=>det3(M.map((row,i)=>row.map((v,jj)=>jj===j?B[i]:v)))/D);
+      const R=Math.sqrt(sol[2]+sol[0]**2+sol[1]**2);
+      if(sol[1]>h*.5&&R>w*.3) return {cx:sol[0]/k,cy:sol[1]/k,s:R/k/K.Rtop,how:'kesim çizgisinden'};
+    }
+  }
+  // content bounding box
+  const bg=[d[0],d[1],d[2],d[3]];let x0=w,x1=-1,y0=h,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;
+    const on=bg[3]<20?d[i+3]>20:(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>40&&d[i+3]>20);
+    if(on){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0)return null;
+  const s=(x1-x0)/k/(BLEED.x1-BLEED.x0);
+  return{cx:x0/k+(K.cx-BLEED.x0)*s,cy:y0/k+(K.cy-BLEED.y0)*s,s,how:'tasarımın dış sınırından'};
+}
+
+// fan → flat: each texture pixel looks up its spot on the dieline page
+function unwarp(){
+  const H=800,W=Math.round(H*(K.Rtop+K.Rgrid)/2*K.th/(K.Rtop-K.Rgrid));
+  const fc=document.createElement('canvas');fc.width=W;fc.height=H;const g=fc.getContext('2d');
+  const im=S.img,iw=im.width,ih=im.height,T=S.fan||{cx:K.cx*iw/K.W,cy:K.cy*ih/K.H,s:iw/K.W};
+  const c=document.createElement('canvas');c.width=iw;c.height=ih;const cg=c.getContext('2d');cg.drawImage(im,0,0);
+  const src=cg.getImageData(0,0,iw,ih).data,out=g.createImageData(W,H),o=out.data;
+  const a0=K.a0*D2R;
+  const sins=new Float32Array(W),coss=new Float32Array(W);
+  for(let x=0;x<W;x++){const a=a0+(x+.5)/W*K.th;sins[x]=Math.sin(a);coss[x]=Math.cos(a)}
+  for(let y=0;y<H;y++){
+    const R=K.Rtop-(y+.5)/H*(K.Rtop-K.Rgrid);
+    for(let x=0;x<W;x++){
+      const fx=T.cx+R*T.s*sins[x]-.5,fy=T.cy-R*T.s*coss[x]-.5;
+      let ix=Math.floor(fx),iy=Math.floor(fy);const tx=fx-ix,ty=fy-iy;
+      const k=(y*W+x)*4;
+      if(ix<0||iy<0||ix+1>=iw||iy+1>=ih)continue;
+      const p=[(iy*iw+ix)*4,(iy*iw+ix+1)*4,((iy+1)*iw+ix)*4,((iy+1)*iw+ix+1)*4],w=[(1-tx)*(1-ty),tx*(1-ty),(1-tx)*ty,tx*ty];
+      let al=0;for(let j=0;j<4;j++)al+=src[p[j]+3]*w[j];
+      for(let ch=0;ch<3;ch++){let v=0;for(let j=0;j<4;j++)v+=src[p[j]+ch]*src[p[j]+3]*w[j];o[k+ch]=al>0?v/al:0}
+      o[k+3]=al;
+    }
+  }
+  g.putImageData(out,0,0);S.fanTex=fc;
+}
+// fan template with the guides, same page size and placement as the dieline
+function drawFan(g,withLabels){
+  const D=D2R,A=a=>(a-90)*D;
+  const mm=v=>v*kr(K.Rtop)*2/90;
+  const arc=(R,a,b)=>{g.arc(K.cx,K.cy,R,A(a),A(b))};
+  const sector=(R1,R2,a,b)=>{g.beginPath();arc(R1,a,b);g.arc(K.cx,K.cy,R2,A(b),A(a),true);g.closePath()};
+  const radial=(a,R1,R2)=>{g.beginPath();g.moveTo(K.cx+R1*Math.sin(a*D),K.cy-R1*Math.cos(a*D));g.lineTo(K.cx+R2*Math.sin(a*D),K.cy-R2*Math.cos(a*D));g.stroke()};
+  const lid=mm(5),safe=mm(4);
+  // zones
+  g.fillStyle='rgba(120,120,120,.18)';sector(K.Rtop,K.Rbot,K.a1,K.aCut);g.fill();
+  g.fillStyle='rgba(120,120,120,.12)';sector(K.Rgrid,K.Rbot,K.a0,K.a1);g.fill();
+  g.fillStyle='rgba(217,99,43,.12)';sector(K.Rtop,K.Rtop-lid,K.a0,K.a1);g.fill();
+  // print area
+  g.strokeStyle='#e0342b';g.lineWidth=3;g.setLineDash([]);sector(K.Rtop,K.Rbot,K.a0,K.aCut);g.stroke();
+  g.strokeStyle='#2a221c';g.lineWidth=2;sector(K.Rtop,K.Rgrid,K.a0,K.a1);g.stroke();
+  // safe area
+  const sa=safe/((K.Rtop+K.Rgrid)/2)/D;
+  g.strokeStyle='#3f8f7a';g.lineWidth=2;g.setLineDash([14,10]);sector(K.Rtop-lid-safe,K.Rgrid+safe,K.a0+sa,K.a1-sa);g.stroke();
+  // position lines
+  g.strokeStyle='#d9632b';g.lineWidth=3;g.setLineDash([22,14]);
+  const at=f=>K.a0+f*(K.a1-K.a0);
+  const marks=[[.5,'ÖN'],[.25,'YAN'],[.75,'YAN']];
+  marks.forEach(([f])=>radial(at(f),K.Rtop+30,K.Rbot-20));
+  g.setLineDash([]);
+  if(!withLabels)return;
+  const label=(a,R,t,col,size)=>{g.save();g.translate(K.cx+R*Math.sin(a*D),K.cy-R*Math.cos(a*D));g.rotate(a*D);g.fillStyle=col;g.font='700 '+size+'px "Hanken Grotesk", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,0,0);g.restore()};
+  marks.forEach(([f,t])=>label(at(f),K.Rtop+62,t,'#d9632b',40));
+  label(K.a0+.9,K.Rtop+62,'DİKİŞ →','#2a221c',30);
+  g.save();const am=(K.a1+K.aCut)/2,Rm=(K.Rtop+K.Rbot)/2;g.translate(K.cx+Rm*Math.sin(am*D),K.cy-Rm*Math.cos(am*D));g.rotate((am-90)*D);
+  g.fillStyle='#555';g.font='700 26px "Hanken Grotesk", sans-serif';g.textAlign='center';g.fillText('BİNDİRME · görünmez',0,8);g.restore();
+  label(at(.5),K.Rtop-lid/2,'kapak altında kalır',"#b2552a",24);
+  label(at(.5),(K.Rgrid+K.Rbot)/2,'alt kıvrım · içe katlanır','#666',24);
+  label(at(.5),K.Rgrid+safe+26,'yeşil kesikli: güvenli alan','#3f8f7a',24);
+}
+
+function drawTri(c,im,x0,y0,x1,y1,x2,y2,u0,v0,u1,v1,u2,v2){
+  const cx=(x0+x1+x2)/3,cy=(y0+y1+y2)/3,ex=1.5;
+  const d=(x,y)=>[x+Math.sign(x-cx)*ex,y+Math.sign(y-cy)*ex*.6];
+  const A=d(x0,y0),B=d(x1,y1),C=d(x2,y2);
+  const du1=u1-u0,dv1=v1-v0,du2=u2-u0,dv2=v2-v0,den=du1*dv2-du2*dv1;if(Math.abs(den)<1e-9)return;
+  const a=((x1-x0)*dv2-(x2-x0)*dv1)/den,cc=((x2-x0)*du1-(x1-x0)*du2)/den;
+  const b=((y1-y0)*dv2-(y2-y0)*dv1)/den,dd=((y2-y0)*du1-(y1-y0)*du2)/den;
+  c.save();c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.lineTo(C[0],C[1]);c.closePath();c.clip();
+  c.transform(a,b,cc,dd,x0-a*u0-cc*v0,y0-b*u0-dd*v0);c.drawImage(im,0,0);c.restore();
+}
+
+// light model
+const LV=(()=>{const L=[-.55,.35,.76],n=Math.hypot(...L);return L.map(v=>v/n)})();
+function lightAt(nx,ny,nz,t){
+  const st=Math.sin(t),ct=Math.cos(t);
+  const H=[LV[0],LV[1]+st,LV[2]+ct],hl=Math.hypot(...H);
+  const lam=Math.max(0,nx*LV[0]+ny*LV[1]+nz*LV[2]);
+  const vis=ny*st+nz*ct;
+  const sh=(1-(0.5+0.5*lam))*.9+(1-clamp(vis*1.4,0,1))*.3;
+  const nh=Math.max(0,(nx*H[0]+ny*H[1]+nz*H[2])/hl);
+  const sp=Math.min(.85,Math.pow(nh,26)*S.gloss*.9+Math.pow(nh,4)*S.gloss*.12);
+  return[clamp(sh,0,.9),sp];
+}
+const lit=document.createElement('canvas');
+function buildLit(P,dr){
+  if(lit.width!==tex.width||lit.height!==tex.height){lit.width=tex.width;lit.height=tex.height}
+  const g=lit.getContext('2d'),W=lit.width;
+  g.globalCompositeOperation='source-over';g.drawImage(tex,0,0);
+  const gs=g.createLinearGradient(0,0,W,0),gp=g.createLinearGradient(0,0,W,0);
+  const M=128;
+  for(let i=0;i<=M;i++){const phi=(i/M-.5)*2*Math.PI,a=phi+P.yaw;
+    let nx=Math.sin(a),ny=-dr,nz=Math.cos(a);const l=Math.hypot(nx,ny,nz);
+    const[sh,sp]=lightAt(nx/l,ny/l,nz/l,P.t);
+    gs.addColorStop(i/M,'rgba(20,14,8,'+sh.toFixed(3)+')');gp.addColorStop(i/M,'rgba(255,255,255,'+sp.toFixed(3)+')');}
+  g.fillStyle=gs;g.fillRect(0,0,W,lit.height);g.fillStyle=gp;g.fillRect(0,0,W,lit.height);
+}
+function band(c,P,r0,y0,r1,y1,fill){
+  const t=P.t,ct=Math.cos(t),st=Math.sin(t),dr=(r1-r0)/(y1-y0);
+  const pt=(a,r,y)=>[P.cx+r*Math.sin(a)*P.s,P.cy+(-y*ct+r*Math.cos(a)*st)*P.s];
+  const base=fill==='tex'?null:hexRgb(fill);
+  if(!base)buildLit(P,dr);
+  for(let i=0;i<N;i++){
+    const phi0=(i/N-.5)*2*Math.PI,phi1=((i+1)/N-.5)*2*Math.PI;
+    const am=(phi0+phi1)/2+P.yaw;
+    let nx=Math.sin(am),ny=-dr,nz=Math.cos(am);const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+    if(ny*st+nz*ct<=-.02)continue;
+    const a0=phi0+P.yaw,a1=phi1+P.yaw;
+    const A=pt(a0,r0,y0),B=pt(a1,r0,y0),C=pt(a1,r1,y1),D=pt(a0,r1,y1);
+    if(!base){
+      const u0=i/N*lit.width,u1=(i+1)/N*lit.width,vB=lit.height;
+      // one affine per strip, clip = quad widened sideways (no inner diagonal seam)
+      const mx=(A[0]+B[0]+C[0]+D[0])/4,e=1.2,w=x=>x+Math.sign(x-mx)*e;
+      const tx=(C[0]-D[0])/(u1-u0),ty=(C[1]-D[1])/(u1-u0);
+      const L=[(A[0]+B[0])/2-(D[0]+C[0])/2,(A[1]+B[1])/2-(D[1]+C[1])/2];
+      const vx=L[0]/vB,vy=L[1]/vB,ox=D[0]-tx*u0+((D[0]+C[0])/2-D[0]-(tx*(u1-u0))/2),oy=D[1]-ty*u0;
+      c.save();c.beginPath();c.moveTo(w(A[0]),A[1]+.5);c.lineTo(w(B[0]),B[1]+.5);c.lineTo(w(C[0]),C[1]-.5);c.lineTo(w(D[0]),D[1]-.5);c.closePath();c.clip();
+      c.transform(tx,ty,vx,vy,D[0]-tx*u0,D[1]-ty*u0);c.drawImage(lit,0,0);c.restore();
+    }else{
+      const[sh,sp]=lightAt(nx,ny,nz,t);
+      const col='rgb('+base.map(v=>Math.round(clamp((v*(1-sh))*(1-sp)+255*sp,0,255))).join(',')+')';
+      c.fillStyle=col;c.strokeStyle=col;c.lineWidth=1.2;c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.lineTo(C[0],C[1]);c.lineTo(D[0],D[1]);c.closePath();c.fill();c.stroke();
+    }
+  }
+}
+
+// per-pixel body: inverse-map each screen pixel onto the frustum, seamless at any angle
+function bodyLayer(c,P0,sz,q0){
+  const Q=q0||1,P={cx:P0.cx*Q,cy:P0.cy*Q,s:P0.s*Q,t:P0.t,yaw:P0.yaw};
+  const s=P.s,t=P.t,ct=Math.cos(t),st=Math.sin(t),Hc=sz.h,rb=sz.rb,rt=sz.rt,dr=(rt-rb)/Hc;
+  const x0=Math.floor(P.cx-rt*s)-1,x1=Math.ceil(P.cx+rt*s)+1;
+  const y0=Math.floor(P.cy-(Hc*ct+rt*st)*s)-1,y1=Math.ceil(P.cy+rb*st*s)+1;
+  const W=x1-x0,H=y1-y0;if(W<2||H<2||!texData)return;
+  if(layer.width!==W||layer.height!==H){layer.width=W;layer.height=H}
+  const lg=layer.getContext('2d'),img=lg.createImageData(W,H),o=img.data;
+  const T=texData.data,TW=texData.width,TH=texData.height;
+  const LUT=256,shT=new Float32Array(LUT+1),spT=new Float32Array(LUT+1);
+  for(let i=0;i<=LUT;i++){const a=(i/LUT-.5)*Math.PI;let nx=Math.sin(a),ny=-dr,nz=Math.cos(a);const l=Math.hypot(nx,ny,nz);const r=lightAt(nx/l,ny/l,nz/l,t);shT[i]=r[0];spT[i]=r[1]}
+  const TAU=Math.PI*2,yaw=P.yaw;
+  for(let py=0;py<H;py++){
+    const Ys=(y0+py+.5-P.cy)/s;
+    for(let px=0;px<W;px++){
+      const X=(x0+px+.5-P.cx)/s;
+      let Y=-Ys/ct,r=0,q=0,ca=0;
+      for(let k=0;k<6;k++){r=rb+dr*Y;q=X/r;if(q>1)q=1;else if(q<-1)q=-1;ca=Math.sqrt(1-q*q);Y=(r*ca*st-Ys)/ct}
+      r=rb+dr*Y;q=X/r;
+      if(q>1.02||q<-1.02||Y<0||Y>Hc)continue;if(q>1)q=1;else if(q<-1)q=-1;
+      let al=Math.min(1,(r-Math.abs(X))*s+.5);if(al<=0)continue;
+      const a=Math.asin(q);
+      let u=((a-yaw)/TAU+.5)%1;if(u<0)u+=1;
+      const fx=u*TW-.5,fy=(1-Y/Hc)*(TH-1);
+      let ix=Math.floor(fx),iy=Math.floor(fy);const tx=fx-ix,ty=fy-iy;
+      const ix1=(ix+1+TW)%TW;ix=(ix+TW)%TW;const iy1=Math.min(TH-1,iy+1);iy=Math.max(0,iy);
+      const p00=(iy*TW+ix)*4,p10=(iy*TW+ix1)*4,p01=(iy1*TW+ix)*4,p11=(iy1*TW+ix1)*4;
+      const li=Math.round((a/Math.PI+.5)*LUT),sh=1-shT[li],sp=spT[li];
+      const k=(py*W+px)*4;
+      for(let ch=0;ch<3;ch++){
+        const v=(T[p00+ch]*(1-tx)+T[p10+ch]*tx)*(1-ty)+(T[p01+ch]*(1-tx)+T[p11+ch]*tx)*ty;
+        o[k+ch]=v*sh*(1-sp)+255*sp;
+      }
+      o[k+3]=al*255;
+    }
+  }
+  lg.putImageData(img,0,0);c.drawImage(layer,x0/Q,y0/Q,W/Q,H/Q);
+}
+function ellipse(c,P,r,y,fill){
+  const st=Math.sin(P.t),ct=Math.cos(P.t);
+  c.beginPath();c.ellipse(P.cx,P.cy-y*ct*P.s,r*P.s,Math.max(.5,r*st*P.s),0,0,Math.PI*2);c.fillStyle=fill;c.fill();
+}
+
+function render(c,w,h,yaw,bg,q){
+  const sz=SIZES[S.size],t=S.tilt*D2R,ct=Math.cos(t),st=Math.sin(t);
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
+  if(bg!=='none'){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,mix(bg,.14));g.addColorStop(.7,bg);g.addColorStop(1,mix(bg,-.08));c.fillStyle=g;c.fillRect(0,0,w,h)}
+  const lidTop=sz.h+15,R=sz.rt+2.5;
+  const totalH=lidTop*ct+(R+sz.rb)*st;
+  const s=Math.min(h*.8/totalH,w*.6/(2*R));
+  const cy=h/2+ (lidTop*ct - (sz.rb*st) )*s/2 - (R*st)*s/2 + (R*st - sz.rb*st)*0;
+  const P={cx:w/2,cy:h/2+(lidTop*ct)*s/2-(R*st-sz.rb*st)*s/2*0,s,t,yaw};
+  P.cy=h*0.5+(lidTop*ct*s)/2+((sz.rb-R)*st*s)/2;
+  // floor shadow
+  c.save();c.translate(P.cx+sz.rb*.25*P.s,P.cy+sz.rb*st*P.s*.2);c.scale(1,Math.max(.12,st*1.1+.08));
+  const rr=sz.rb*1.75*P.s,rg=c.createRadialGradient(0,0,0,0,0,rr);
+  rg.addColorStop(0,'rgba(30,20,10,.34)');rg.addColorStop(.5,'rgba(30,20,10,.12)');rg.addColorStop(1,'rgba(30,20,10,0)');
+  c.fillStyle=rg;c.beginPath();c.arc(0,0,rr,0,Math.PI*2);c.fill();c.restore();
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  // bottom rolled rim
+  band(c,P,sz.rb-.2,0,sz.rb,3,mix(S.paper,-.05));
+  bodyLayer(c,P,sz,q);
+  // lid
+  const lid=S.lid;
+  band(c,P,R,sz.h-5,R,sz.h+2,lid);
+  band(c,P,R,sz.h+2,R-1,sz.h+4,mix(lid,.05));
+  ellipse(c,P,R-1,sz.h+4,mix(lid,-.04));
+  band(c,P,R-3,sz.h+4,R-4.5,lidTop-3,mix(lid,-.02));
+  band(c,P,R-4.5,lidTop-3,R-6.5,lidTop,mix(lid,.02));
+  if(st>0.01){
+    ellipse(c,P,R-6.5,lidTop,mix(lid,.06));
+    const g2=c.createLinearGradient(P.cx-R*P.s,0,P.cx+R*P.s,0);g2.addColorStop(0,'rgba(0,0,0,.08)');g2.addColorStop(.5,'rgba(255,255,255,.12)');g2.addColorStop(1,'rgba(0,0,0,.05)');
+    c.save();c.globalCompositeOperation='source-atop';ellipse(c,P,R-6.5,lidTop,g2);c.restore();
+    // sip hole
+    const hy=P.cy-lidTop*ct*P.s+(R-16)*st*P.s;
+    c.beginPath();c.ellipse(P.cx,hy,5*P.s,Math.max(.6,2*st*P.s),0,0,Math.PI*2);c.fillStyle=mix(lid,-.35);c.fill();
+  }
+}
+
+// --- loop & interaction
+let last=performance.now(),dragging=false,px=0,vel=0;
+function fit(){const r=stage.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+new ResizeObserver(fit).observe(stage);fit();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce){S.spin=false;setSeg('spinSeg','off')}
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!dragging){if(S.spin)S.yaw+=dt*.6;else{S.yaw+=vel*dt;vel*=Math.pow(.04,dt)}}
+  stage.style.background=S.bg==='none'?'':S.bg;stage.classList.toggle('checker',S.bg==='none');
+  const moving=dragging||S.spin||Math.abs(vel)>.02;
+  render(ctx,cv.width,cv.height,S.yaw,S.bg,moving?.55:1);
+  requestAnimationFrame(frame);
+}
+stage.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;vel=0;stage.setPointerCapture(e.pointerId);$('tip').style.display='none'});
+stage.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px;px=e.clientX;const k=Math.PI/stage.clientWidth*1.4;S.yaw+=dx*k;vel=dx*k*60});
+const up=()=>{if(dragging){dragging=false;if(S.spin){S.spin=false;setSeg('spinSeg','off')}}};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+
+function setSeg(id,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))}
+$('sizeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.size=+b.dataset.v;setSeg('sizeSeg',b.dataset.v);syncTune();buildTex()});
+$('spinSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.spin=b.dataset.v==='on';vel=0;setSeg('spinSeg',b.dataset.v)});
+function setKind(k){S.kind=k;setSeg('kindSeg',k);
+  if(k==='fan'&&S.img&&!S.fanTex){const r=S.img.width/S.img.height;S.fan=Math.abs(r-K.W/K.H)<.03?null:detectFan(S.img);unwarp()}}
+$('kindSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setKind(b.dataset.v);buildTex()});
+const TF={dt:v=>'Ø'+v+' mm',db:v=>'Ø'+v+' mm',hh:v=>v+' mm',sx:v=>v+'%',sy:v=>v+'%',ox:v=>(v>0?'+':'')+v+'%',oy:v=>(v>0?'+':'')+v+'%'};
+function syncTune(){const a=adj();Object.keys(TF).forEach(id=>{$(id).value=a[id];$(id+'O').textContent=TF[id](a[id])});$('tuneFor').textContent=S.size+' oz'}
+let tb=0;
+Object.keys(TF).forEach(id=>$(id).addEventListener('input',()=>{const v=+$(id).value;$(id+'O').textContent=TF[id](v);
+  (ADJ[S.size]=ADJ[S.size]||{})[id]=v;saveAdj();cancelAnimationFrame(tb);tb=requestAnimationFrame(buildTex)}));
+$('resetBtn').addEventListener('click',()=>{delete ADJ[S.size];saveAdj();syncTune();buildTex();st.textContent=S.size+' oz ayarları sıfırlandı.'});
+syncTune();
+const fmt={cover:v=>v+'°',tilt:v=>v+'°',gloss:v=>v+'%'};
+['cover','tilt','gloss'].forEach(id=>{const el=$(id),o=$(id+'O');const set=()=>{const v=+el.value;o.textContent=fmt[id](v);if(id==='gloss')S.gloss=v/100;else S[id]=v;if(id==='cover')buildTex()};set();el.addEventListener('input',set)});
+function swatches(id,key,after){const box=$(id);box.addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;S[key]=b.dataset.c;box.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));after&&after()})}
+swatches('paperSw','paper',buildTex);swatches('lidSw','lid');swatches('bgSw','bg');
+$('bgPick').addEventListener('input',e=>{S.bg=e.target.value;$('bgSw').querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed','false'))});
+
+const st=$('status'),fileIn=$('file');
+$('upBtn').addEventListener('click',()=>fileIn.click());
+fileIn.addEventListener('change',()=>{if(fileIn.files[0])load(fileIn.files[0]);fileIn.value=''});
+function load(f){
+  if(!f.type.startsWith('image/')){st.textContent='Bu dosya görsel değil; PNG ya da JPG olarak dışa aktar.';return}
+  const im=new Image();im.onload=()=>{
+    const MAX=4096,k=Math.min(1,MAX/Math.max(im.width,im.height));
+    if(k<1){const t=document.createElement('canvas');t.width=Math.round(im.width*k);t.height=Math.round(im.height*k);t.getContext('2d').drawImage(im,0,0,t.width,t.height);S.img=t}else S.img=im;
+    const rr=im.width/im.height;S.fan=null;S.fanTex=null;
+    const fan=detectFan(S.img);
+    const redFound=fan&&fan.how[0]==='k',page=Math.abs(rr-K.W/K.H)<.03;
+    if(redFound||page){S.fan=redFound?fan:null;unwarp();setKind('fan');buildTex();
+      st.textContent='Yay kalıp olarak açıldı ('+(S.fan?S.fan.how:'sayfa ölçüsünden')+'). Gerekirse İnce ayar ile oturt.';return}
+    setKind('flat');buildTex();const sz=SIZES[S.size],need=Math.PI*(sz.rt+sz.rb)/sz.h*S.cover/360,r=im.width/im.height;
+    st.textContent=Math.abs(r-need)/need>.12?'Yüklendi. Oranı '+r.toFixed(2)+', bu ayar için '+need.toFixed(2)+' bekleniyor; görsel biraz esneyecek.':'Yüklendi, oran uyumlu.';
+    st.textContent+=' Yay kalıp dosyasıysa Dosya\'dan Yay kalıp\'ı seç.';
+  };im.onerror=()=>{st.textContent='Görsel açılamadı.'};im.src=URL.createObjectURL(f);
+}
+['dragenter','dragover'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();stage.classList.add('drag')}));
+['dragleave','drop'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();stage.classList.remove('drag')}));
+stage.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)load(f)});
+
+// --- outputs
+const standalone=(navigator.standalone===true)||matchMedia('(display-mode: standalone)').matches;
+const sheet=$('sheet');$('sheetClose').addEventListener('click',()=>{sheet.classList.remove('open');$('sheetBody').textContent=''});
+async function give(blob,name,isVideo){
+  if(!standalone){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();st.textContent='İndirildi: '+name;return}catch(e){}}
+  const el=document.createElement(isVideo?'video':'img');el.src=URL.createObjectURL(blob);if(isVideo){el.controls=true;el.loop=true;el.autoplay=true;el.muted=true;el.playsInline=true}
+  const b=$('sheetBody');b.textContent='';b.appendChild(el);sheet.classList.add('open');st.textContent='';
+}
+$('pngBtn').addEventListener('click',()=>{
+  st.textContent='Hazırlanıyor…';
+  setTimeout(()=>{const c=document.createElement('canvas');c.width=c.height=2000;render(c.getContext('2d'),2000,2000,S.yaw,S.bg);
+    c.toBlob(b=>b?give(b,'bardak-mockup.png'):st.textContent='Görsel oluşturulamadı.','image/png')},30);
+});
+$('tplBtn').addEventListener('click',()=>{
+  if(S.kind==='fan'){const c=document.createElement('canvas');c.width=K.W;c.height=K.H;drawFan(c.getContext('2d'),true);c.toBlob(b=>give(b,'bardak-kalip-sablon.png'),'image/png');return}
+  const sz=SIZES[S.size],ratio=Math.PI*(sz.rt+sz.rb)/sz.h,H=1600,W=Math.round(H*ratio*S.cover/360);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.strokeStyle='#d9632b';g.lineWidth=3;g.setLineDash([18,12]);
+  const marks=S.cover===360?[[0.5,'ön'],[0.25,'sol'],[0.75,'sağ'],[0,'arka / dikiş'],[1,'']]:[[0.5,'ön'],[0,'kenar'],[1,'kenar']];
+  g.font='600 38px "Hanken Grotesk", sans-serif';g.fillStyle='#d9632b';
+  marks.forEach(([u,t])=>{const x=Math.round(u*W);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.textAlign=u<.05?'left':u>.95?'right':'center';if(t)g.fillText(t,x+(u<.05?14:u>.95?-14:0),56)});
+  g.setLineDash([]);g.strokeStyle='rgba(217,99,43,.35)';g.strokeRect(0,H*.06,W,H*.88);
+  g.textAlign='left';g.fillStyle='#9a8c80';g.font='500 30px "Hanken Grotesk", sans-serif';
+  g.fillText(S.size+' oz · '+S.cover+'° · '+W+'×'+H+' px · kesikli çerçeve: güvenli alan',20,H-24);
+  c.toBlob(b=>give(b,'bardak-sablon-'+S.size+'oz.png'),'image/png');
+});
+$('vidBtn').addEventListener('click',async()=>{
+  const btn=$('vidBtn');
+  if(typeof MediaRecorder==='undefined'){st.textContent='Bu tarayıcı video kaydını desteklemiyor.';return}
+  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];const type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  if(!type){st.textContent='Bu tarayıcı video kaydını desteklemiyor.';return}
+  btn.disabled=true;st.textContent='Kaydediliyor… (5 sn)';
+  const c=document.createElement('canvas');c.width=c.height=1080;const g=c.getContext('2d');
+  const bg=S.bg==='none'?'#ffffff':S.bg;render(g,1080,1080,0,bg);
+  const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});const parts=[];
+  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  const done=new Promise(r=>rec.onstop=r);rec.start(200);
+  const T=5000,t0=performance.now(),base=S.yaw;
+  await new Promise(res=>{const step=()=>{const p=(performance.now()-t0)/T;render(g,1080,1080,base+Math.min(1,p)*Math.PI*2,bg);if(p<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
+  rec.stop();await done;btn.disabled=false;
+  const ext=type.includes('mp4')?'mp4':'webm';give(new Blob(parts,{type:type.split(';')[0]}),'bardak-360.'+ext,true);
+});
+
+buildTex();requestAnimationFrame(frame);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!S.img)buildTex()});
+}
+</script>
+</body>
+</html>
