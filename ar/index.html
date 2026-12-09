@@ -75,7 +75,7 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 <script>
 /* eski kopya koruması (ortak.js'deki gibi): tarayıcı bu sayfanın eski halini tuttuysa bir kere yenile.
    SURUM her güncellemede surum.txt ile aynı değere çekilir. */
-window.SURUM = '2612090910';
+window.SURUM = '2612092235';
 fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
   t = t.trim(); if (!t || t === window.SURUM) return;
   let son = 0; try { son = +sessionStorage.getItem('suat-yenile') || 0; } catch (e) {}
@@ -108,6 +108,7 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
     <a data-ad="uyku" href="hedef/uyku.jpg" target="_blank" rel="noopener"><img src="hedef/uyku.jpg" alt="Çizim 4"></a>
     <a data-ad="iskelet" href="hedef/iskelet.jpg" target="_blank" rel="noopener"><img src="hedef/iskelet.jpg" alt="Çizim 5: İskelet"></a>
     <a data-ad="pafkuf" href="hedef/pafkuf-kart.jpg" target="_blank" rel="noopener"><img src="hedef/pafkuf-kart.jpg" alt="Çizim 6: Power Pafkuf"></a>
+    <a data-ad="kupa" href="hedef/kupa.jpg" target="_blank" rel="noopener"><img src="hedef/kupa.jpg" alt="Çizim 7: Kupa Papazı (iskambil kartı)"></a>
   </div>
   <img class="ar-serit" src="../img/ui/ar-serit.png" alt="Şimdilik çalışan çizimler bunlar, yakında artacak" width="1311" height="185">
   <p class="uyari" id="izinNot" hidden>safari her seferinde kamera izni sormasın diye: adres çubuğundaki <span class="kor">aA</span> → web sitesi ayarları → kamera → izin ver.</p>
@@ -156,14 +157,19 @@ const ESER = {
   // kontur: the card's white frame, in units of the drawing's width (13.5 px / 867)
   pafkuf: { tip: 'video', video: 'medya/pafkuf.mp4', oran: 1008 / 867, dongu: false, ses: true,
             alan: { sol: 90 / 867, sag: 757 / 867, ust: 38 / 1008, alt: 979 / 1008 }, kontur: 0.0156 },
+  // Kupa Papazı: herhangi bir klasik (Bicycle tipi) iskambil destesindeki kart; katmanlar şimdilik mürekkep renklerine göre
+  kupa:  { tip: 'kat', oran: 1400 / 1000, klasor: 'katman/kupa/', ara: 0.08, katman: [
+    ['1-zemin', 1], ['2-altin', 1], ['3-kirmizi', 1], ['4-mavi', 1], ['5-siyah', 1]] },
 };
-const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf'];   // derle.html compiles hedefler.mind in this same order
+const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa'];   // hedefler.mind holds the drawings in this same order; ar/derle.html appends new ones at the end
 
 const $ = id => document.getElementById(id);
 const tek = new URLSearchParams(location.search).get('d');
 const LISTE = tek && ESER[tek] ? [tek] : TUM;
 const V = '?v=' + (window.SURUM || '');          // so a new .mind / layer never comes from an old cache
-const MIND = (tek && ESER[tek] ? `./hedef-${tek}.mind` : './hedefler.mind') + V + '-m6';   // -m6: 6-drawing .mind, never the cached 5-drawing one
+/* hedefler-surum.txt changes every time ar/derle.html adds a drawing, so a new .mind never comes from an old cache */
+const HS = fetch('hedefler-surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => t.trim()).catch(() => '');
+const mindAdres = hs => (tek && ESER[tek] ? `./hedef-${tek}.mind` : './hedefler.mind') + V + '-m' + TUM.length + (hs ? '-' + hs : '');
 // start screen: only the drawings this link knows
 document.querySelectorAll('.hedefler a').forEach(a => { if (!LISTE.includes(a.dataset.ad)) a.remove(); });
 
@@ -213,7 +219,7 @@ $('basla').onclick = async () => {
   }));
   $('ses').textContent = seslenen().some(v => !v.muted) ? 'SESİ KAPAT' : 'SESİ AÇ';
   try {
-    if (!mind) kur();
+    if (!mind) kur(mindAdres(await HS));
     await mind.start();
     try { localStorage.setItem('suat-ar-kez', '1'); } catch (e) {}
     calisiyor = true; dongu();
@@ -238,7 +244,7 @@ $('cik').onclick = () => {
   $('giris').hidden = false;
 };
 
-function kur() {
+function kur(MIND) {
   mind = new MindARThree({
     container: $('ar'), imageTargetSrc: MIND,
     uiLoading: 'no', uiScanning: 'no', uiError: 'no',

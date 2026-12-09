@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AR hedeflerini güncelle · suatilyus</title>
+<style>
+@font-face{font-family:"suat-skinny";src:url(../dosyalar/suatilyus-skinny-regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"suat-hand";src:url(../dosyalar/suatilyus-hand-regular.ttf) format("truetype");font-display:swap}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;background:#fff;color:#111;font-family:"suat-hand",system-ui,sans-serif;text-align:center}
+h1{font-family:"suat-skinny",sans-serif;font-weight:400;font-size:44px;margin:0;line-height:1}
+p{margin:0;font-size:20px;max-width:420px;line-height:1.3}
+.yeni{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.yeni img{width:90px;border:3px solid #111;border-radius:10px}
+button{font-family:"suat-skinny",sans-serif;font-size:30px;border:4px solid #111;border-radius:99px;padding:10px 30px;background:#e93e5e;color:#fff;box-shadow:4px 4px 0 #111;cursor:pointer}
+button:disabled{opacity:.45}
+#durum{min-height:26px;color:#555}
+a{color:#111;font-family:"suat-skinny",sans-serif;font-size:22px}
+</style>
+</head>
+<body>
+<h1>AR HEDEFLERİNİ GÜNCELLE</h1>
+<p id="bilgi">Bakılıyor…</p>
+<div class="yeni" id="yeni"></div>
+<button id="git" hidden>DERLE VE SİTEYE KOY</button>
+<p id="durum"></p>
+<a href="./">← AR sayfasına dön</a>
+
+<script type="module">
+/* Adds the drawings listed in ar/index.html's TUM that hedefler.mind does not have yet:
+   compiles only the new ones, appends them at the end of hedefler.mind (old ones untouched),
+   writes hedef-<ad>.mind for each, and commits everything with the Müdüriyet key on this device. */
+const OWNER = 'suatilyus', REPO = 'suatilyus.github.io', BR = 'main';
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const $ = id => document.getElementById(id);
+const durum = t => $('durum').textContent = t;
+let TOKEN = null; try { TOKEN = localStorage.getItem('suat-gh'); } catch (e) {}
+
+await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js');
+const Compiler = window.MINDAR.IMAGE.Compiler;
+
+const html = await (await fetch('index.html?t=' + Date.now(), {cache: 'no-store'})).text();
+const TUM = JSON.parse(/const TUM = (\[[^\]]*\])/.exec(html)[1].replace(/'/g, '"'));
+const eski = await (await fetch('hedefler.mind?t=' + Date.now(), {cache: 'no-store'})).arrayBuffer();
+const ana = new Compiler(); ana.importData(eski);
+const YENI = TUM.slice(ana.data.length);
+
+if (!YENI.length) $('bilgi').textContent = `Hepsi tamam: ${TUM.length} çizimin hepsi tanınıyor. Yapacak bir şey yok.`;
+else {
+  $('bilgi').textContent = `Sitede ${ana.data.length} çizim tanınıyor. Şu ${YENI.length} yeni çizim eklenecek:`;
+  $('yeni').innerHTML = YENI.map(ad => `<img src="hedef/${ad}.jpg" alt="${ad}">`).join('');
+  $('git').hidden = false;
+  if (!TOKEN) $('bilgi').textContent += ' (Bu cihazda önce Müdüriyet’e giriş yap, sonra bu sayfayı yenile.)';
+}
+
+async function gh(path, opt = {}) {
+  const r = await fetch(API + path, {cache: 'no-store', ...opt, headers: {Authorization: 'Bearer ' + TOKEN,
+    Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? {'Content-Type': 'application/json'} : {})}});
+  if (!r.ok) throw new Error(r.status === 401 ? 'Anahtar geçersiz, Müdüriyet’e yeniden gir.' : 'GitHub ' + r.status);
+  return r.json();
+}
+const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+async function commit(files, msg) {
+  const tree = [];
+  for (const [path, content] of Object.entries(files)) {
+    const bl = await gh('/git/blobs', {method: 'POST', body: JSON.stringify({content, encoding: 'base64'})});
+    tree.push({path, mode: '100644', type: 'blob', sha: bl.sha});
+  }
+  const head = (await gh('/git/ref/heads/' + BR + '?t=' + Date.now())).object.sha;
+  const base = await gh('/git/commits/' + head);
+  const tr = await gh('/git/trees', {method: 'POST', body: JSON.stringify({base_tree: base.tree.sha, tree})});
+  const c = await gh('/git/commits', {method: 'POST', body: JSON.stringify({message: msg, tree: tr.sha, parents: [head]})});
+  await gh('/git/refs/heads/' + BR, {method: 'PATCH', body: JSON.stringify({sha: c.sha})});
+}
+const indir = (buf, ad) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf])); a.download = ad; a.click(); };
+
+$('git').onclick = async () => {
+  $('git').disabled = true;
+  try {
+    const files = {};
+    for (const [i, ad] of YENI.entries()) {
+      const img = new Image(); img.src = `hedef/${ad}.jpg?t=${Date.now()}`; await img.decode();
+      const c = new Compiler();
+      await c.compileImageTargets([img], p => durum(`${ad} (${i + 1}/${YENI.length}) tanıtılıyor… %${Math.round(p)}`));
+      files[`ar/hedef-${ad}.mind`] = c.exportData();
+      ana.data.push(...c.data);
+    }
+    files['ar/hedefler.mind'] = ana.exportData();
+    files['ar/hedefler-surum.txt'] = new TextEncoder().encode(String(Date.now()) + '\n');
+    if (!TOKEN) {   // no key on this device: hand the files over instead
+      Object.entries(files).forEach(([p, buf]) => indir(buf, p.split('/').pop()));
+      durum('Anahtar yok, dosyalar indi. Bunları sitenin ar/ klasörüne koy.');
+      return;
+    }
+    durum('Siteye yükleniyor…');
+    const b = {}; for (const [p, buf] of Object.entries(files)) b[p] = b64(buf);
+    await commit(b, 'AR: ' + YENI.join(', ') + ' eklendi');
+    durum('Tamam moruk! 1–2 dakika içinde AR sayfasında çalışır.');
+    $('git').hidden = true;
+  } catch (e) {
+    console.error(e); durum('Olmadı: ' + e.message); $('git').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
