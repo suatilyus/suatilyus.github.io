@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=2612100930">
+<link rel="stylesheet" href="ortak.css?v=2612101000">
 <style>
 :root{--pink:#fd225a;--ink:#111}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -43,7 +43,7 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
 .canlandir img{display:block;width:100%;height:auto}
 .canlandir:active{animation:none;transform:scale(.94)}
 @keyframes davet{0%,60%,100%{transform:scale(1) rotate(0)}70%{transform:scale(1.05) rotate(-1.5deg)}80%{transform:scale(.98) rotate(1deg)}90%{transform:scale(1.02)}}
-.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;align-content:flex-start;gap:5cqw 4.6cqw;width:94%;margin-top:11cqw;min-height:30cqw}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;align-content:flex-start;gap:5cqw 4.6cqw;width:94%;align-items:center;margin-top:11cqw;min-height:30cqw}
 /* buttons added from the panel without a drawing: text in a drawn-style frame */
 .btn.txt{display:flex;align-items:center;justify-content:center;min-height:8.2cqw;margin-top:.8cqw;border:.6cqw solid var(--ink);border-radius:1.4cqw;outline:.3cqw solid var(--ink);outline-offset:-1.5cqw;color:var(--ink);font-family:"suat-skinny","Patrick Hand",sans-serif;font-size:4.6cqw;letter-spacing:.04em;text-transform:uppercase;padding:0 2cqw;text-align:center;line-height:1}
 .btn.txt:hover{background:#ffd23f}
@@ -56,6 +56,7 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
 .btn .arrows{position:absolute;z-index:3;width:85%;left:-1%;bottom:96%;opacity:0;pointer-events:none;transition:opacity .15s}
 .btn:hover .arrows,.btn:focus-visible .arrows,.btn.on .arrows{opacity:1;transition-duration:.15s;animation:poke .6s ease-in-out infinite alternate}
 .btn:active{transform:scale(.95)}
+.btn[data-oyun]{width:28cqw}   /* OYUN: a touch bigger than the others */
 @keyframes poke{to{transform:translateY(1cqw)}}
 
 .divider{width:90.8cqw;margin-top:8.5cqw}
@@ -122,7 +123,7 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
   <div class="divider divider2 cz" id="uygulamalar"><img class="c" src="img/divider-c.png" alt=""><img src="img/divider.png" alt="" width="1062" height="54"></div>
   <img class="soon" src="img/ui/cok-yakinda-app.png" alt="Çok yakında: Naber Moruk — suatilyus app!" width="455" height="458">
 </main>
-<script src="ortak.js?v=2612100930"></script>
+<script src="ortak.js?v=2612101000"></script>
 <script>
 /* home buttons come from veri/site.json (control panel) */
 (function koseTasi(n){n=n||0;const k=document.querySelector('.kose'),h=document.querySelector('.header');
@@ -139,7 +140,13 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
 })();
 suat.veri().then(d=>{
   const E=suat.esc;
-  document.getElementById('btns').innerHTML=d.butonlar.filter(b=>!b.gizli&&!/(^|\/)ar\/?$/.test(b.link||'')).map(b=>{
+    /* fixed home order (Suat, Dec 2026): top row UYGULAMALAR · OYUN · İNDİR-KULLAN, bottom row TEKLİF AL · İLLÜSTRASYON · TEKLİF VER.
+     Buttons not in this list keep the panel's order and come after them. */
+  const SIRA=['uygulamalar','oyun','indir','teklif-al','illustrasyon','teklif-ver'];
+  const anahtar=b=>(/oyun|tahmin/i.test(b.ad||'')||/tahmin/.test(b.link||''))?'oyun':b.id;
+  const yer=b=>{const i=SIRA.indexOf(anahtar(b));return i<0?99:i;};
+  const liste=d.butonlar.map((b,i)=>[b,i]).sort((x,y)=>yer(x[0])-yer(y[0])||x[1]-y[1]).map(x=>x[0]);
+  document.getElementById('btns').innerHTML=liste.filter(b=>!b.gizli&&!/(^|\/)ar\/?$/.test(b.link||'')).map(b=>{
     /* the OYUN button: if the panel left its link empty, send it to the game */
     const oyun=/oyun|tahmin/i.test(b.ad||'')||/tahmin/.test(b.link||'');
     if(oyun&&!b.link)b={...b,link:'uygulamalar/tahmin/'};

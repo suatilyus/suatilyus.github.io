@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Kayıp Rengi Bul — suatilyus</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ff9400">
+<link rel="icon" href="../../img/icon-192.png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../../ortak.css?v=2612101000">
+<style>
+/* İSKELET: Suat çizince düğmeler/daireler çizimlerle giydirilecek */
+:root{--ink:#111;--zemin:#ff9400}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--ink);overscroll-behavior:none}
+body{font-family:"suat-long","Patrick Hand",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.page{width:min(100%,560px);margin:0 auto;container-type:inline-size;padding:calc(env(safe-area-inset-top) + 4cqw) 5cqw 10cqw;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.geri{align-self:flex-start;width:21cqw}.geri img{display:block;width:100%;height:auto}
+h1{font-family:"suat-skinny",sans-serif;font-weight:400;font-size:14cqw;line-height:.9;margin:2cqw 0 0;text-align:center;letter-spacing:.03em}
+.yildiz{font-size:7cqw;min-height:9cqw;margin:1cqw 0 3cqw;letter-spacing:.1em}
+/* ana renkler: sürüklenecek boya lekeleri */
+.boyalar{display:flex;justify-content:center;gap:6cqw;padding:5cqw 4cqw;background:#fff;border:1.4cqw solid var(--ink);border-radius:6cqw;box-shadow:1.6cqw 1.6cqw 0 var(--ink);width:100%}
+.boya{width:22cqw;aspect-ratio:1;border-radius:50%;border:1.4cqw solid var(--ink);touch-action:none;cursor:grab;box-shadow:inset -2cqw -2cqw 0 #0002, inset 2cqw 2cqw 0 #fff5;transition:transform .15s}
+.boya:active{transform:scale(1.1)}
+.ok{font-family:"suat-skinny",sans-serif;font-size:13cqw;line-height:1;margin:3cqw 0 1cqw}
+/* soru */
+.soru{display:flex;align-items:center;justify-content:center;gap:5cqw;width:100%;padding:6cqw 4cqw;background:#00f34b;border:1.4cqw solid var(--ink);border-radius:6cqw;box-shadow:1.6cqw 1.6cqw 0 var(--ink)}
+.hedef{width:26cqw;aspect-ratio:1;border-radius:50%;border:1.4cqw solid var(--ink);position:relative}
+.hedef::after{content:"";position:absolute;right:-3cqw;top:-3cqw;width:9cqw;height:9cqw;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='white' stroke='%23111' stroke-width='2.5'/%3E%3Cpath d='M15 15l6 6' stroke='%23111' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.esit{font-family:"suat-skinny",sans-serif;font-size:14cqw;line-height:1}
+.kap{width:34cqw;aspect-ratio:1;border-radius:50%;border:1.4cqw dashed var(--ink);background:#fff;position:relative;transition:background .5s,transform .2s,border-style .2s;display:flex;align-items:center;justify-content:center;gap:1cqw}
+.kap.ustunde{transform:scale(1.1);border-style:solid}
+.kap.dolu{border-style:solid}
+.kap .iz{width:7cqw;aspect-ratio:1;border-radius:50%;border:.8cqw solid var(--ink)}
+.kap.yanlis{animation:salla .5s}
+@keyframes salla{20%,60%{transform:translateX(-3cqw)}40%,80%{transform:translateX(3cqw)}}
+.ipucu{font-size:7cqw;margin-top:4cqw;text-align:center;opacity:.8}
+.tekrar{margin-top:4cqw;font-family:"suat-skinny",sans-serif;font-size:7cqw;padding:2cqw 6cqw;border:1.2cqw solid var(--ink);border-radius:99px;background:#fff;box-shadow:1.2cqw 1.2cqw 0 var(--ink);cursor:pointer}
+.tekrar:active{transform:translate(.8cqw,.8cqw);box-shadow:.4cqw .4cqw 0 var(--ink)}
+/* sürüklenen leke */
+.tasinan{position:fixed;z-index:9;pointer-events:none;width:22cqw;aspect-ratio:1;border-radius:50%;border:1.4cqw solid var(--ink);transform:translate(-50%,-50%) scale(1.1);box-shadow:0 3cqw 4cqw #0004}
+/* kazandı */
+#kazandi{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4cqw;background:#0007;text-align:center}
+#kazandi.acik{display:flex}
+#kazandi .kart{background:#fff;border:1.6cqw solid var(--ink);border-radius:7cqw;box-shadow:2cqw 2cqw 0 var(--ink);padding:7cqw 9cqw;animation:zipla .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes zipla{from{transform:scale(.3) rotate(-10deg)}}
+#kazandi h2{font-family:"suat-skinny",sans-serif;font-weight:400;font-size:17cqw;margin:0;line-height:.9}
+#kazandi .daire{width:30cqw;aspect-ratio:1;border-radius:50%;border:1.4cqw solid var(--ink);margin:4cqw auto}
+#konfeti{position:fixed;inset:0;pointer-events:none;z-index:10}
+</style>
+</head>
+<body>
+<main class="page">
+  <a class="geri" href="../" aria-label="Odaya dön"><img src="../../img/ui/geri-tabela.png" alt="" width="800" height="536"></a>
+  <h1>KAYIP RENGİ BUL</h1>
+  <div class="yildiz" id="yildiz" aria-label="yıldızlar"></div>
+
+  <div class="boyalar" id="boyalar">
+    <div class="boya" data-r="k" style="background:#e8242f" aria-label="kırmızı"></div>
+    <div class="boya" data-r="s" style="background:#ffd400" aria-label="sarı"></div>
+    <div class="boya" data-r="m" style="background:#1e6fe0" aria-label="mavi"></div>
+  </div>
+
+  <div class="ok" aria-hidden="true">↓ ↓</div>
+
+  <div class="soru">
+    <div class="hedef" id="hedef" aria-label="bulunacak renk"></div>
+    <div class="esit">=</div>
+    <div class="kap" id="kap" aria-label="boş daire: renkleri buraya sürükle"></div>
+  </div>
+  <p class="ipucu">üstteki renkleri boş daireye sürükle</p>
+  <button class="tekrar" id="bosalt" type="button">BOŞALT</button>
+</main>
+
+<div id="kazandi"><div class="kart"><h2>KAZANDIN!</h2><div class="daire" id="kDaire"></div><button class="tekrar" id="sonraki" type="button">SIRADAKİ →</button></div></div>
+<canvas id="konfeti"></canvas>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const ANA={k:'#e8242f',s:'#ffd400',m:'#1e6fe0'};
+/* karışımlar: hangi ana renkler → hangi renk */
+const KARISIM={k:'#e8242f',s:'#ffd400',m:'#1e6fe0',ks:'#ff8a00',km:'#8e3fb0',ms:'#2fb84a',kms:'#6b3e1f'};
+const SORULAR=['ks','ms','km','kms'];          // turuncu, yeşil, mor, kahverengi (üçü birden)
+let sira=0, kap=[], yildiz=0;
+try{yildiz=+localStorage.getItem('merco-renk-yildiz')||0;}catch(e){}
+
+const anahtar=a=>[...a].sort().join('');
+function soru(){
+  kap=[]; const h=SORULAR[sira%SORULAR.length];
+  $('#hedef').style.background=KARISIM[h]; ciz();
+  $('#yildiz').textContent='★'.repeat(Math.min(yildiz,10))+(yildiz>10?' +'+(yildiz-10):'');
+}
+function ciz(){
+  const k=$('#kap'); k.classList.toggle('dolu',kap.length>0);
+  k.style.background=kap.length?KARISIM[anahtar(kap)]:'#fff';
+  k.innerHTML=kap.map(r=>`<span class="iz" style="background:${ANA[r]}"></span>`).join('');
+}
+function ekle(r){
+  if(kap.includes(r))return;                      // aynı renk iki kez sayılmaz
+  kap.push(r); ses(330+kap.length*110); ciz();
+  const h=SORULAR[sira%SORULAR.length];
+  if(anahtar(kap)===h) setTimeout(kazan,500);
+  else if(kap.length>=h.length || ![...kap].every(x=>h.includes(x))){
+    setTimeout(()=>{const k=$('#kap');k.classList.remove('yanlis');void k.offsetWidth;k.classList.add('yanlis');ses(160,.35);
+      setTimeout(()=>{kap=[];ciz();},700);},450);
+  }
+}
+function kazan(){
+  yildiz++; try{localStorage.setItem('merco-renk-yildiz',yildiz);}catch(e){}
+  $('#kDaire').style.background=KARISIM[SORULAR[sira%SORULAR.length]];
+  $('#kazandi').classList.add('acik'); konfeti(); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>ses(f,.18),i*120));
+}
+$('#sonraki').onclick=()=>{$('#kazandi').classList.remove('acik');sira++;soru();};
+$('#bosalt').onclick=()=>{kap=[];ciz();};
+
+/* sürükle-bırak (dokunarak da eklenir) */
+document.querySelectorAll('.boya').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault(); const r=b.dataset.r, t=document.createElement('div');
+    t.className='tasinan'; t.style.background=ANA[r]; document.body.appendChild(t);
+    const kapEl=$('#kap'); let x0=e.clientX,y0=e.clientY,oynadi=false;
+    const ustunde=(x,y)=>{const q=kapEl.getBoundingClientRect(),p=q.width*.25;return x>q.left-p&&x<q.right+p&&y>q.top-p&&y<q.bottom+p;};
+    const hareket=ev=>{ if(ev.pointerId!==e.pointerId)return; t.style.left=ev.clientX+'px';t.style.top=ev.clientY+'px';
+      if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>10)oynadi=true; kapEl.classList.toggle('ustunde',ustunde(ev.clientX,ev.clientY)); };
+    const birak=ev=>{ if(ev.pointerId!==e.pointerId)return;
+      removeEventListener('pointermove',hareket);removeEventListener('pointerup',birak);removeEventListener('pointercancel',birak);
+      t.remove(); kapEl.classList.remove('ustunde');
+      if(!oynadi || ustunde(ev.clientX,ev.clientY)) ekle(r); };
+    hareket(e); addEventListener('pointermove',hareket); addEventListener('pointerup',birak); addEventListener('pointercancel',birak);
+  });
+});
+
+/* küçük sesler */
+let ac=null;
+function ses(f,d=.12){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();
+  o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+
+/* konfeti */
+const kf=$('#konfeti'),kc=kf.getContext('2d');
+function konfeti(){
+  const D=devicePixelRatio||1;kf.width=innerWidth*D;kf.height=innerHeight*D;
+  const R=Object.values(KARISIM);
+  const P=Array.from({length:140},()=>({x:Math.random()*kf.width,y:-Math.random()*kf.height*.6,v:(2+Math.random()*5)*D,a:Math.random()*6,s:(7+Math.random()*10)*D,r:R[Math.random()*R.length|0]}));
+  let n=0;(function k(){kc.clearRect(0,0,kf.width,kf.height);
+    P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.a+=.1)*2*D;kc.fillStyle=p.r;kc.beginPath();kc.arc(p.x,p.y,p.s/2,0,7);kc.fill();});
+    if(++n<180)requestAnimationFrame(k);else kc.clearRect(0,0,kf.width,kf.height);})();
+}
+soru();
+})();
+</script>
+</body>
+</html>

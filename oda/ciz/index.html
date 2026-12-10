@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Çiz Merco Çiz — suatilyus</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../../img/icon-192.png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<style>
+/* Suat'ın çizdiği sayfa (1148×2560) arka planda; düğmeler ve tuval % ile tam üstüne oturur */
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;overscroll-behavior:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sahne{position:relative;width:min(100%,560px);margin:0 auto;aspect-ratio:1148/2560;background:url(ciz.jpg) center/100% 100% no-repeat}
+.sahne>*{position:absolute;display:block;padding:0;border:0;background:none;cursor:pointer}
+#tuval{touch-action:none;cursor:crosshair;-webkit-mask:url(maske.png) center/100% 100% no-repeat;mask:url(maske.png) center/100% 100% no-repeat}
+.arac{border-radius:12px;transition:transform .15s}
+.arac.secili{transform:scale(1.08) rotate(-3deg);box-shadow:0 0 0 4px #111,0 0 0 8px #ffd400}
+.nokta{border-radius:50%}
+.nokta.secili{box-shadow:0 0 0 3px #fff,0 0 0 6px #111}
+.renk{border-radius:4px}
+.renk.secili{box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 9px #111;animation:atla .6s ease-in-out infinite alternate}
+@keyframes atla{to{transform:scale(1.08)}}
+#bas{transition:transform .12s} #bas:active{transform:scale(.92)}
+.geri img{width:100%;height:auto;display:block}
+#tesekkur{pointer-events:none;border-radius:20px}
+#tesekkur.oyna{animation:sevin 1.2s}
+@keyframes sevin{20%{transform:scale(1.12) rotate(-4deg)}40%{transform:scale(1.08) rotate(4deg)}60%{transform:scale(1.12) rotate(-3deg)}}
+#konfeti{position:fixed;inset:0;pointer-events:none;z-index:5}
+</style>
+</head>
+<body>
+<main class="sahne">
+  <a class="geri" href="../" aria-label="Odaya dön" style="left:0.523%;top:0.234%;width:10.453%;height:3.203%"><img src="../../img/ui/geri-tabela.png" alt=""></a>
+  <canvas id="tuval" style="left:13.240%;top:25.039%;width:76.481%;height:37.812%"></canvas>
+  <button class="arac" id="firca" type="button" aria-label="Fırça" style="left:14.983%;top:63.594%;width:20.906%;height:3.359%"></button>
+  <button class="arac" id="silgi" type="button" aria-label="Silgi (uzun bas: hepsini sil)" style="left:57.666%;top:63.672%;width:16.376%;height:3.125%"></button>
+<button class="nokta" type="button" data-arac="firca" data-k="8" aria-label="firca boyut 1" style="left:36.237%;top:64.219%;width:4.181%;height:1.875%"></button>
+<button class="nokta" type="button" data-arac="firca" data-k="16" aria-label="firca boyut 2" style="left:39.460%;top:64.219%;width:4.181%;height:1.875%"></button>
+<button class="nokta" type="button" data-arac="firca" data-k="28" aria-label="firca boyut 3" style="left:43.206%;top:64.219%;width:4.181%;height:1.875%"></button>
+<button class="nokta" type="button" data-arac="firca" data-k="46" aria-label="firca boyut 4" style="left:47.822%;top:64.219%;width:4.181%;height:1.875%"></button>
+<button class="nokta" type="button" data-arac="silgi" data-k="20" aria-label="silgi boyut 1" style="left:73.693%;top:64.219%;width:4.181%;height:1.875%"></button>
+<button class="nokta" type="button" data-arac="silgi" data-k="36" aria-label="silgi boyut 2" style="left:76.568%;top:64.219%;width:4.181%;height:1.875%"></button>
+<button class="nokta" type="button" data-arac="silgi" data-k="60" aria-label="silgi boyut 3" style="left:80.401%;top:64.219%;width:4.181%;height:1.875%"></button>
+<button class="nokta" type="button" data-arac="silgi" data-k="96" aria-label="silgi boyut 4" style="left:84.233%;top:64.219%;width:4.181%;height:1.875%"></button>
+<button class="renk" type="button" data-r="#ffffff" aria-label="renk #ffffff" style="left:13.850%;top:67.812%;width:7.056%;height:3.359%"></button>
+<button class="renk" type="button" data-r="#e4dbd6" aria-label="renk #e4dbd6" style="left:21.516%;top:67.812%;width:7.317%;height:3.359%"></button>
+<button class="renk" type="button" data-r="#ffd1a5" aria-label="renk #ffd1a5" style="left:29.443%;top:67.812%;width:6.969%;height:3.359%"></button>
+<button class="renk" type="button" data-r="#34fe84" aria-label="renk #34fe84" style="left:37.021%;top:67.812%;width:7.317%;height:3.359%"></button>
+<button class="renk" type="button" data-r="#fe5f88" aria-label="renk #fe5f88" style="left:44.774%;top:67.812%;width:7.491%;height:3.359%"></button>
+<button class="renk" type="button" data-r="#dc4c56" aria-label="renk #dc4c56" style="left:52.700%;top:67.812%;width:7.317%;height:3.359%"></button>
+<button class="renk" type="button" data-r="#ff6300" aria-label="renk #ff6300" style="left:60.627%;top:67.812%;width:7.491%;height:3.359%"></button>
+<button class="renk" type="button" data-r="#fea900" aria-label="renk #fea900" style="left:68.728%;top:67.812%;width:7.143%;height:3.359%"></button>
+<button class="renk" type="button" data-r="#1ca0eb" aria-label="renk #1ca0eb" style="left:76.481%;top:67.812%;width:7.230%;height:3.359%"></button>
+<button class="renk" type="button" data-r="#80407c" aria-label="renk #80407c" style="left:84.233%;top:67.812%;width:6.882%;height:3.359%"></button>
+<button class="renk" type="button" data-r="#080808" aria-label="renk #080808" style="left:13.850%;top:71.445%;width:7.056%;height:3.320%"></button>
+<button class="renk" type="button" data-r="#b8a094" aria-label="renk #b8a094" style="left:21.516%;top:71.445%;width:7.317%;height:3.320%"></button>
+<button class="renk" type="button" data-r="#9c693c" aria-label="renk #9c693c" style="left:29.443%;top:71.445%;width:6.969%;height:3.320%"></button>
+<button class="renk" type="button" data-r="#00f34b" aria-label="renk #00f34b" style="left:37.021%;top:71.445%;width:7.317%;height:3.320%"></button>
+<button class="renk" type="button" data-r="#ff2258" aria-label="renk #ff2258" style="left:44.774%;top:71.445%;width:7.491%;height:3.320%"></button>
+<button class="renk" type="button" data-r="#db1933" aria-label="renk #db1933" style="left:52.700%;top:71.445%;width:7.317%;height:3.320%"></button>
+<button class="renk" type="button" data-r="#e33a01" aria-label="renk #e33a01" style="left:60.627%;top:71.445%;width:7.491%;height:3.320%"></button>
+<button class="renk" type="button" data-r="#ff9201" aria-label="renk #ff9201" style="left:68.728%;top:71.445%;width:7.143%;height:3.320%"></button>
+<button class="renk" type="button" data-r="#0082ce" aria-label="renk #0082ce" style="left:76.481%;top:71.445%;width:7.230%;height:3.320%"></button>
+<button class="renk" type="button" data-r="#65326a" aria-label="renk #65326a" style="left:84.233%;top:71.445%;width:6.882%;height:3.320%"></button>
+<button class="renk" type="button" data-r="#a4001b" aria-label="renk #a4001b" style="left:13.850%;top:75.039%;width:7.056%;height:3.242%"></button>
+<button class="renk" type="button" data-r="#8e7467" aria-label="renk #8e7467" style="left:21.516%;top:75.039%;width:7.317%;height:3.242%"></button>
+<button class="renk" type="button" data-r="#b37141" aria-label="renk #b37141" style="left:29.443%;top:75.039%;width:6.969%;height:3.242%"></button>
+<button class="renk" type="button" data-r="#00a139" aria-label="renk #00a139" style="left:37.021%;top:75.039%;width:7.317%;height:3.242%"></button>
+<button class="renk" type="button" data-r="#c0124f" aria-label="renk #c0124f" style="left:44.774%;top:75.039%;width:7.491%;height:3.242%"></button>
+<button class="renk" type="button" data-r="#a32330" aria-label="renk #a32330" style="left:52.700%;top:75.039%;width:7.317%;height:3.242%"></button>
+<button class="renk" type="button" data-r="#ad2809" aria-label="renk #ad2809" style="left:60.627%;top:75.039%;width:7.491%;height:3.242%"></button>
+<button class="renk" type="button" data-r="#d26a09" aria-label="renk #d26a09" style="left:68.728%;top:75.039%;width:7.143%;height:3.242%"></button>
+<button class="renk" type="button" data-r="#003957" aria-label="renk #003957" style="left:76.481%;top:75.039%;width:7.230%;height:3.242%"></button>
+<button class="renk" type="button" data-r="#3f1b47" aria-label="renk #3f1b47" style="left:84.233%;top:75.039%;width:6.882%;height:3.242%"></button>
+  <div id="tesekkur" style="left:13.066%;top:79.297%;width:53.136%;height:11.328%"></div>
+  <button id="bas" type="button" aria-label="Bitti, kaydet" style="left:66.202%;top:80.273%;width:17.422%;height:9.961%"></button>
+</main>
+<canvas id="konfeti"></canvas>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), tv=$('#tuval'), cx=tv.getContext('2d');
+const OLC=2;                       // tuval çözünürlüğü: tasarım pikseli × 2
+tv.width=878*OLC; tv.height=968*OLC;
+const ANAHTAR='merco-ciz-taslak';
+try{const s=localStorage.getItem(ANAHTAR); if(s){const i=new Image(); i.onload=()=>cx.drawImage(i,0,0); i.src=s;}}catch(e){}
+
+let arac='firca', renk='#080808', boy={firca:16,silgi:36};
+function sec(){
+  document.querySelectorAll('.arac').forEach(b=>b.classList.toggle('secili',b.id===arac));
+  document.querySelectorAll('.nokta').forEach(b=>b.classList.toggle('secili',b.dataset.arac===arac&&+b.dataset.k===boy[arac]));
+  document.querySelectorAll('.renk').forEach(b=>b.classList.toggle('secili',arac==='firca'&&b.dataset.r===renk));
+}
+$('#firca').onclick=()=>{arac='firca';sec();};
+let uz; $('#silgi').onpointerdown=()=>{uz=setTimeout(()=>{ if(confirm('Hepsi silinsin mi?')){cx.clearRect(0,0,tv.width,tv.height);sakla();} },900);};
+$('#silgi').onpointerup=$('#silgi').onpointerleave=()=>clearTimeout(uz);
+$('#silgi').onclick=()=>{arac='silgi';sec();};
+document.querySelectorAll('.nokta').forEach(b=>b.onclick=()=>{arac=b.dataset.arac;boy[arac]=+b.dataset.k;sec();});
+document.querySelectorAll('.renk').forEach(b=>b.onclick=()=>{renk=b.dataset.r;arac='firca';sec();});
+sec();
+
+/* çizim */
+let son=null, ciziyor=null;
+const nokta=e=>{const r=tv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*tv.width,(e.clientY-r.top)/r.height*tv.height];};
+function kalem(){cx.lineCap=cx.lineJoin='round';cx.lineWidth=boy[arac]*OLC;cx.globalCompositeOperation=arac==='silgi'?'destination-out':'source-over';cx.strokeStyle=cx.fillStyle=renk;}
+tv.addEventListener('pointerdown',e=>{ if(ciziyor!==null)return; ciziyor=e.pointerId; tv.setPointerCapture(e.pointerId); kalem(); son=nokta(e);
+  cx.beginPath();cx.arc(son[0],son[1],cx.lineWidth/2,0,7);cx.fill(); if(arac==='silgi'){} });
+tv.addEventListener('pointermove',e=>{ if(e.pointerId!==ciziyor)return;
+  const ps=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const q of ps){const p=nokta(q); const m=[(son[0]+p[0])/2,(son[1]+p[1])/2];
+    cx.beginPath();cx.moveTo(son[0],son[1]);cx.quadraticCurveTo(son[0],son[1],m[0],m[1]);cx.lineTo(p[0],p[1]);cx.stroke(); son=p;} });
+const bitir=e=>{ if(e.pointerId!==ciziyor)return; ciziyor=null; sakla(); };
+tv.addEventListener('pointerup',bitir); tv.addEventListener('pointercancel',bitir);
+let st; function sakla(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(ANAHTAR,tv.toDataURL('image/png'));}catch(e){}},300);}
+
+/* BAS: çizimi resim olarak kaydet/paylaş + kutlama */
+$('#bas').onclick=async()=>{
+  const o=document.createElement('canvas');o.width=tv.width;o.height=tv.height;const c=o.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);c.drawImage(tv,0,0);
+  kutla();
+  const blob=await new Promise(ok=>o.toBlob(ok,'image/png'));
+  const ad='merco-cizim-'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.png';
+  const dosya=new File([blob],ad,{type:'image/png'});
+  try{ if(navigator.canShare&&navigator.canShare({files:[dosya]})){ await navigator.share({files:[dosya],title:'Merco\'nun çizimi'}); return; } }catch(e){ if(e.name==='AbortError')return; }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ad;a.click();
+};
+
+/* konfeti */
+const kf=$('#konfeti'),kc=kf.getContext('2d');
+function kutla(){
+  const t=$('#tesekkur');t.classList.remove('oyna');void t.offsetWidth;t.classList.add('oyna');
+  kf.width=innerWidth*devicePixelRatio;kf.height=innerHeight*devicePixelRatio;
+  const R=['#ff2258','#fea900','#1ca0eb','#00f34b','#80407c','#ff6300'];
+  const P=Array.from({length:120},()=>({x:Math.random()*kf.width,y:-Math.random()*kf.height*.5,v:2+Math.random()*5,a:Math.random()*6,s:(6+Math.random()*10)*devicePixelRatio,r:R[Math.random()*R.length|0]}));
+  let n=0;(function k(){kc.clearRect(0,0,kf.width,kf.height);
+    P.forEach(p=>{p.y+=p.v*devicePixelRatio;p.x+=Math.sin(p.a+=.1)*2;kc.fillStyle=p.r;kc.fillRect(p.x,p.y,p.s,p.s*.6);});
+    if(++n<160)requestAnimationFrame(k);else kc.clearRect(0,0,kf.width,kf.height);})();
+}
+})();
+</script>
+</body>
+</html>
