@@ -3,72 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Oda — suatilyus</title>
+<title>Merco'nun Gizli Odası — suatilyus</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ff9400">
 <link rel="icon" href="../img/icon-192.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
-<link rel="stylesheet" href="../ortak.css?v=2612092310">
+<link rel="stylesheet" href="../ortak.css?v=2612100930">
 <style>
-/* İSKELET: düz kutular. Suat çizince yerlerine çizimler gelecek. */
+/* Suat'ın çizdiği tasarım (1170 px genişlik) birebir: her parça kendi yerinde, % ile konumlu */
 *{box-sizing:border-box}
-html,body{margin:0;background:#fff7e8;color:#111}
-body{font-family:"suat-long","Patrick Hand",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-.page{width:min(100%,560px);margin:0 auto;container-type:inline-size;padding:calc(env(safe-area-inset-top) + min(6vw,31px)) min(5vw,26px) min(16vw,83px)}
-.ust{display:flex;justify-content:space-between;align-items:center}
-.ust a{width:21cqw}.ust a img{display:block;width:100%;height:auto}
-h1{font-family:"suat-skinny",sans-serif;font-weight:400;font-size:15cqw;line-height:.9;text-align:center;margin:6cqw 0 1cqw;letter-spacing:.03em}
-.alt{text-align:center;font-size:4.6cqw;color:#7a6a55;margin:0 0 7cqw}
-h2{font-family:"suat-skinny",sans-serif;font-weight:400;font-size:8cqw;margin:9cqw 0 3cqw;letter-spacing:.04em}
-.izgara{display:grid;grid-template-columns:1fr 1fr;gap:4cqw}
-.kutu{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;min-height:36cqw;padding:4cqw 3cqw;border:.8cqw solid #111;border-radius:4cqw;background:#fff;color:#111;text-decoration:none;text-align:center;box-shadow:1.2cqw 1.2cqw 0 #111;font-family:"suat-skinny",sans-serif;font-size:6.4cqw;line-height:1;letter-spacing:.03em;transition:transform .1s;cursor:pointer;appearance:none;font-weight:400}
-.kutu .ik{font-size:13cqw;line-height:1}
-.kutu:active{transform:scale(.95)}
-.kutu.genis{grid-column:1/-1;width:100%;min-height:30cqw;flex-direction:row;gap:5cqw}
-.kutu.yakinda{opacity:.45;box-shadow:none;cursor:default}
-.kutu.yakinda::after{content:"YAKINDA";position:absolute;top:2.4cqw;right:2.4cqw;font-size:3.6cqw;background:#111;color:#fff;border-radius:99px;padding:.8cqw 2.4cqw}
-.c1{background:#ffd5a0}.c2{background:#bfe7ff}.c3{background:#d9f5c0}.c4{background:#f3c8ff}.c5{background:#ffe48a}
-.bos{border:.6cqw dashed #b9a88f;border-radius:4cqw;padding:7cqw 4cqw;text-align:center;color:#9a8a75;font-size:4.6cqw}
-.not{font-size:3.6cqw;color:#9a8a75;text-align:center;margin-top:10cqw}
+html,body{margin:0;background:#ff9400}
+body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sahne{position:relative;width:min(100%,600px);margin:0 auto;aspect-ratio:1170/3100;margin-top:env(safe-area-inset-top)}
+.sahne>*{position:absolute;display:block}
+.sahne img{display:block;width:100%;height:100%;pointer-events:none}
+button,a.p{padding:0;border:0;background:none;cursor:pointer;font:inherit}
+.bas:active,.p:active{transform:scale(.96)}
+.bas,.p{transition:transform .12s}
+.yakinda{cursor:default}
+.salla{animation:salla .4s}
+@keyframes salla{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+#merhaba .durdur{position:absolute;inset:0;opacity:0}
+#merhaba.caliyor .durdur{opacity:1} #merhaba.caliyor .oynat{opacity:0}
+#merhaba .oynat,#merhaba .durdur{position:absolute;inset:0}
+#merhaba.caliyor .resim{animation:zipla .5s infinite alternate}
+@keyframes zipla{to{transform:translateY(-1.2%)}}
+.geri{z-index:2}
+/* sesli not */
+#kayit{border-radius:50%}
+#kayit.kayitta{animation:nabiz .8s infinite;box-shadow:0 0 0 4px #e8242f}
+@keyframes nabiz{50%{transform:scale(1.15)}}
+.satir{display:flex;align-items:center;gap:3%}
+.satir.bos{visibility:hidden}
+.sbtn{position:relative;width:19%;aspect-ratio:84/85;flex:none}
+.sbtn img{position:absolute;inset:0;object-fit:contain}
+.sbtn .i-du{opacity:0} .satir.caliyor .i-du{opacity:1} .satir.caliyor .i-oy{opacity:0}
+.iz{position:relative;flex:1;height:38%}
+.iz .cz{position:absolute;inset:0}
+.iz{margin-left:2%}
+.iz .dg{position:absolute;top:-22%;left:0;width:16%;height:145%;object-fit:contain}
+#buyuk{position:fixed;inset:0;z-index:9;background:#000c;display:none;align-items:center;justify-content:center;padding:6vw}
+#buyuk.acik{display:flex}
+#buyuk img{max-width:100%;max-height:100%;width:auto;height:auto;transform:rotate(-2deg)}
 </style>
 </head>
 <body>
-<main class="page">
-  <div class="ust">
-    <a href="../index.html" aria-label="Ana sayfa"><img src="../img/ui/geri-tabela.png" alt="Geri" width="800" height="536"></a>
-  </div>
+<main class="sahne">
+  <img src="img/oda/baslik.webp" alt="Merco'nun Gizli Odası!!!" style="left:0.000%;top:0.000%;width:100.000%;height:17.419%">
+  <a class="geri p" href="../index.html" aria-label="Ana sayfa" style="left:1.538%;top:0.581%;width:14.530%;height:3.677%"><img src="../img/ui/geri-tabela.png" alt=""></a>
 
-  <h1>ODA</h1>
-  <p class="alt">oyunlar, çizimler, sesler</p>
+  <button id="merhaba" class="bas" type="button" aria-label="Merhaba Suat abiii — sesi çal" style="left:0.000%;top:4.226%;width:100.000%;height:13.161%">
+    <img class="resim" src="img/oda/merhaba.webp" alt="">
+    <img class="oynat" src="img/oda/oynat.webp" alt="">
+    <img class="durdur" src="img/oda/durdur.webp" alt="">
+  </button>
+  <audio id="merhabaSes" src="ses/merhaba.m4a" preload="auto"></audio>
 
-  <!-- SES: oda/ses/merhaba.mp3 yüklenince bu buton çalar -->
-  <button class="kutu genis c5" id="sesBtn" type="button"><span class="ik">🔊</span><span>MERHABA!</span></button>
-  <audio id="ses" src="ses/merhaba.mp3" preload="none"></audio>
+  <img src="img/oda/oyunlar.webp" alt="OYUNLAR" style="left:0.000%;top:17.419%;width:100.000%;height:4.839%">
+  <a class="p" href="picasso/" aria-label="Çiz" style="left:16.239%;top:22.194%;width:37.265%;height:13.032%"><img src="img/oda/oyun-ciz.webp" alt=""></a>
+  <a class="p" href="../uygulamalar/tahmin/" aria-label="Aklındaki eşya" style="left:53.162%;top:22.194%;width:37.265%;height:13.032%"><img src="img/oda/oyun-tahmin.webp" alt=""></a>
+  <button class="p yakinda" type="button" aria-label="Renk karıştır (yakında)" style="left:16.239%;top:35.677%;width:37.265%;height:13.032%"><img src="img/oda/oyun-renk.webp" alt=""></button>
+  <button class="p yakinda" type="button" aria-label="Yeni oyun yakında" style="left:53.419%;top:35.677%;width:37.265%;height:13.032%"><img src="img/oda/oyun-yeni.webp" alt=""></button>
 
-  <h2>OYUNLAR</h2>
-  <div class="izgara">
-    <a class="kutu c1" href="picasso/"><span class="ik">🖼️</span>PİCASSO'NUN TABLOSUNU TAMAMLA</a>
-    <a class="kutu c2" href="../uygulamalar/tahmin/"><span class="ik">🤔</span>AKLINDAN TUT</a>
-    <div class="kutu c3 yakinda"><span class="ik">🎨</span>KAYIP RENGİ BUL</div>
-    <div class="kutu c4 yakinda"><span class="ik">⭐</span>YENİ OYUN</div>
-  </div>
+  <img src="img/oda/cizimler-baslik.webp" alt="Merco'nun çizimleri" style="left:0.000%;top:50.161%;width:100.000%;height:4.839%">
+  <button class="p cizim" type="button" data-buyuk="img/oda/cizim-1-buyuk.jpg" style="left:13.333%;top:55.000%;width:24.786%;height:12.097%"><img src="img/oda/cizim-1.webp" alt="Merco'nun çizimi 1"></button>
+  <button class="p cizim" type="button" data-buyuk="img/oda/cizim-2-buyuk.jpg" style="left:39.573%;top:55.000%;width:24.786%;height:12.097%"><img src="img/oda/cizim-2.webp" alt="Merco'nun çizimi 2"></button>
+  <button class="p cizim" type="button" data-buyuk="img/oda/cizim-3-buyuk.jpg" style="left:64.872%;top:55.000%;width:24.786%;height:12.097%"><img src="img/oda/cizim-3.webp" alt="Merco'nun çizimi 3"></button>
 
-  <h2>BENİM ÇİZİMLERİM</h2>
-  <div class="bos">buraya onun çizimleri gelecek</div>
-
-  <h2>SUAT'IN ÇİZİMLERİ</h2>
-  <div class="izgara">
-    <a class="kutu genis c2" href="../illustrasyon/"><span class="ik">✏️</span>BAK BAKALIM</a>
-  </div>
-
-  <p class="not">bu oda gizli, sadece bilenler girer 🤫</p>
+  <img src="img/oda/sesli-not.webp" alt="Sesli not (okuma-yazma öğrenene kadar)" style="left:0.000%;top:68.677%;width:100.000%;height:29.226%">
+  <button id="kayit" type="button" aria-label="Sesli not kaydet" style="left:47.863%;top:69.677%;width:9.402%;height:3.548%"></button>
+    <div class="satir bos" data-i="1" style="left:40.171%;top:79.323%;width:36.752%;height:2.710%">
+      <button class="sbtn" type="button" aria-label="ses-1 çal"><img class="i-oy" src="img/oda/ses-oynat.webp" alt=""><img class="i-du" src="img/oda/ses-durdur.webp" alt=""></button>
+      <div class="iz"><img class="cz" src="img/oda/ses-cizgi.webp" alt=""><img class="dg" src="img/oda/ses-dugme.webp" alt=""></div>
+    </div>
+    <div class="satir bos" data-i="2" style="left:40.171%;top:82.161%;width:36.752%;height:2.710%">
+      <button class="sbtn" type="button" aria-label="ses-2 çal"><img class="i-oy" src="img/oda/ses-oynat.webp" alt=""><img class="i-du" src="img/oda/ses-durdur.webp" alt=""></button>
+      <div class="iz"><img class="cz" src="img/oda/ses-cizgi.webp" alt=""><img class="dg" src="img/oda/ses-dugme.webp" alt=""></div>
+    </div>
+    <div class="satir bos" data-i="3" style="left:40.171%;top:84.742%;width:36.752%;height:2.710%">
+      <button class="sbtn" type="button" aria-label="ses-3 çal"><img class="i-oy" src="img/oda/ses-oynat.webp" alt=""><img class="i-du" src="img/oda/ses-durdur.webp" alt=""></button>
+      <div class="iz"><img class="cz" src="img/oda/ses-cizgi.webp" alt=""><img class="dg" src="img/oda/ses-dugme.webp" alt=""></div>
+    </div>
+    <div class="satir bos" data-i="4" style="left:40.171%;top:87.484%;width:36.752%;height:2.710%">
+      <button class="sbtn" type="button" aria-label="ses-4 çal"><img class="i-oy" src="img/oda/ses-oynat.webp" alt=""><img class="i-du" src="img/oda/ses-durdur.webp" alt=""></button>
+      <div class="iz"><img class="cz" src="img/oda/ses-cizgi.webp" alt=""><img class="dg" src="img/oda/ses-dugme.webp" alt=""></div>
+    </div>
+    <div class="satir bos" data-i="5" style="left:40.171%;top:90.161%;width:36.752%;height:2.710%">
+      <button class="sbtn" type="button" aria-label="ses-5 çal"><img class="i-oy" src="img/oda/ses-oynat.webp" alt=""><img class="i-du" src="img/oda/ses-durdur.webp" alt=""></button>
+      <div class="iz"><img class="cz" src="img/oda/ses-cizgi.webp" alt=""><img class="dg" src="img/oda/ses-dugme.webp" alt=""></div>
+    </div>
+    <div class="satir bos" data-i="6" style="left:40.171%;top:92.806%;width:36.752%;height:2.710%">
+      <button class="sbtn" type="button" aria-label="ses-6 çal"><img class="i-oy" src="img/oda/ses-oynat.webp" alt=""><img class="i-du" src="img/oda/ses-durdur.webp" alt=""></button>
+      <div class="iz"><img class="cz" src="img/oda/ses-cizgi.webp" alt=""><img class="dg" src="img/oda/ses-dugme.webp" alt=""></div>
+    </div>
 </main>
-<script src="../ortak.js?v=2612092310"></script>
+
+<div id="buyuk"><img alt=""></div>
+
+<script src="../ortak.js?v=2612100930"></script>
 <script>
 (()=>{
-  const b=document.getElementById('sesBtn'),a=document.getElementById('ses');
-  let var_=null;
-  fetch('ses/merhaba.mp3',{method:'HEAD',cache:'no-store'}).then(r=>{var_=r.ok;if(!r.ok)b.classList.add('yakinda')}).catch(()=>{var_=false;b.classList.add('yakinda')});
-  b.onclick=()=>{if(var_===false)return;a.currentTime=0;a.play().catch(()=>{});b.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:400});};
+const $=s=>document.querySelector(s);
+
+/* MERHABA: Merco'nun sesi */
+const mb=$('#merhaba'),ms=$('#merhabaSes');
+mb.onclick=()=>{ if(!ms.paused){ms.pause();ms.currentTime=0;return;} ms.currentTime=0; ms.play().catch(()=>{}); };
+ms.onplay=()=>mb.classList.add('caliyor');
+ms.onpause=ms.onended=()=>mb.classList.remove('caliyor');
+
+/* yakında oyunlar: sadece sallanır */
+document.querySelectorAll('.yakinda').forEach(b=>b.onclick=()=>{b.classList.remove('salla');void b.offsetWidth;b.classList.add('salla');});
+
+/* çizimler: dokununca büyür */
+const bk=$('#buyuk');
+document.querySelectorAll('.cizim').forEach(b=>b.onclick=()=>{bk.querySelector('img').src=b.dataset.buyuk||b.querySelector('img').src;bk.classList.add('acik');});
+bk.onclick=()=>bk.classList.remove('acik');
+
+/* SESLİ NOT: SABIT = sitede duran notlar (oda/ses/not-N.m4a), herkes dinler.
+   Kırmızı düğme → bu cihazda yeni kayıt (IndexedDB), boş satıra girer; uzun bas → o kaydı sil. */
+const SABIT={1:'ses/not-1.m4a',2:'ses/not-2.m4a',3:'ses/not-3.m4a'};
+const DB=new Promise((ok,no)=>{const q=indexedDB.open('merco-oda',1);q.onupgradeneeded=()=>q.result.createObjectStore('sesler');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});
+const tx=async(m,f)=>{const d=await DB;return new Promise((ok,no)=>{const t=d.transaction('sesler',m),s=t.objectStore('sesler'),q=f(s);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error);});};
+const al=i=>tx('readonly',s=>s.get(i)), koy=(i,v)=>tx('readwrite',s=>s.put(v,i)), sil=i=>tx('readwrite',s=>s.delete(i));
+
+const satirlar=[...document.querySelectorAll('.satir')];
+const caldir=new Audio(); let calan=null;
+async function yenile(){
+  for(const s of satirlar){ const i=+s.dataset.i, v=SABIT[i]?{src:SABIT[i],sabit:true}:await al(i).catch(()=>null); s.classList.toggle('bos',!v); s._v=v; }
+}
+function dugme(s,oran){ s.querySelector('.dg').style.left=(Math.max(0,Math.min(1,oran||0))*84)+'%'; }
+function durdur(){ caldir.pause(); if(calan){calan.classList.remove('caliyor');dugme(calan,0);} calan=null; }
+caldir.ontimeupdate=()=>{ if(calan&&caldir.duration&&isFinite(caldir.duration)) dugme(calan,caldir.currentTime/caldir.duration); };
+caldir.onended=durdur;
+satirlar.forEach(s=>{
+  const b=s.querySelector('.sbtn'); let t=null,uzun=false;
+  b.onpointerdown=()=>{uzun=false;if(s._v&&s._v.sabit)return;t=setTimeout(async()=>{uzun=true; if(confirm('ses-'+s.dataset.i+' silinsin mi?')){ if(calan===s)durdur(); await sil(+s.dataset.i); yenile(); } },800);};
+  b.onpointerup=b.onpointerleave=()=>clearTimeout(t);
+  b.onclick=()=>{ if(uzun||!s._v)return;
+    if(calan===s){ if(caldir.paused){caldir.play();s.classList.add('caliyor');} else {caldir.pause();s.classList.remove('caliyor');} return; }
+    durdur(); calan=s; if(caldir.src.startsWith('blob:'))URL.revokeObjectURL(caldir.src); caldir.src=s._v.blob?URL.createObjectURL(s._v.blob):s._v.src; caldir.play().catch(()=>{}); s.classList.add('caliyor'); };
+  s.querySelector('.iz').onclick=e=>{ if(calan!==s||!caldir.duration)return; const r=e.currentTarget.getBoundingClientRect(); caldir.currentTime=(e.clientX-r.left)/r.width*caldir.duration; };
+});
+
+const kb=$('#kayit'); let kayitci=null,parcalar=[],sure=null;
+kb.onclick=async()=>{
+  if(kayitci){ kayitci.stop(); return; }
+  durdur();
+  let akis; try{ akis=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ alert('Mikrofona izin vermen lazım 🎤'); return; }
+  const tip=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  kayitci=new MediaRecorder(akis,tip?{mimeType:tip}:undefined); parcalar=[];
+  kayitci.ondataavailable=e=>e.data.size&&parcalar.push(e.data);
+  kayitci.onstop=async()=>{
+    clearTimeout(sure); akis.getTracks().forEach(t=>t.stop()); kb.classList.remove('kayitta');
+    const blob=new Blob(parcalar,{type:kayitci.mimeType||tip||'audio/mp4'}); kayitci=null;
+    if(blob.size<500)return;
+    await yenile();
+    let yer=satirlar.find(s=>!s._v);
+    if(!yer){ const k=satirlar.filter(s=>!s._v.sabit); if(!k.length)return; yer=k.reduce((a,b)=>a._v.zaman<=b._v.zaman?a:b); }  // hepsi dolu: cihazdaki en eski kayıt
+    await koy(+yer.dataset.i,{blob,zaman:Date.now()}); await yenile();
+  };
+  kayitci.start(); kb.classList.add('kayitta');
+  sure=setTimeout(()=>kayitci&&kayitci.stop(),60000);   // en fazla 1 dakika
+};
+yenile();
 })();
 </script>
 </body>
