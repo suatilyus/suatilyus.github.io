@@ -40,7 +40,13 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
 @keyframes talk{0%,70%,100%{transform:scale(1) rotate(0)}76%{transform:scale(1.08) rotate(3deg)}82%{transform:scale(.97) rotate(-2deg)}88%{transform:scale(1.02)}}
 
 .canlandir{display:block;width:74cqw;margin-top:7cqw;transform-origin:50% 60%;animation:davet 2.4s ease-in-out infinite;-webkit-touch-callout:none;touch-action:manipulation}
-.canlandir img{display:block;width:100%;height:auto}
+.canlandir{display:flex;align-items:center;justify-content:center;gap:0}
+.canlandir img{display:block;height:auto}
+.canlandir .dg{width:40%;border-radius:2cqw}
+.canlandir .bl{width:50%;margin:-14cqw 0 0 -1cqw}
+.ar-alt{display:block;width:30cqw;margin-top:9cqw;transition:transform .12s;-webkit-touch-callout:none;touch-action:manipulation}
+.ar-alt img{display:block;width:100%;height:auto}
+.ar-alt:active{transform:scale(.94)}
 .canlandir:active{animation:none;transform:scale(.94)}
 @keyframes davet{0%,60%,100%{transform:scale(1) rotate(0)}70%{transform:scale(1.05) rotate(-1.5deg)}80%{transform:scale(.98) rotate(1deg)}90%{transform:scale(1.02)}}
 .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;align-content:flex-start;gap:5cqw 4.6cqw;width:94%;align-items:center;margin-top:11cqw;min-height:30cqw}
@@ -106,9 +112,10 @@ img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:
     <img class="bubble" src="img/bubble.png" alt="N'aber?" width="778" height="633">
   </div>
 
-  <a class="canlandir" href="ar/" aria-label="Canlandır moruk: AR ile çizimleri canlandır"><img src="img/ui/canlandir.png" alt="Canlandır moruk! (AR)" width="731" height="357"></a>
+  <a class="canlandir" href="ar/?d=aklimdaki&amp;hemen=1" aria-label="Değer 53: duvarı canlandır, kamerayı aç"><img class="dg" src="img/ui/deger53.jpg" alt="Değer 53" width="600" height="600"><img class="bl" src="img/ui/canlandir-balon.png" alt="Canlandır moruk!" width="395" height="206"></a>
 
   <nav class="row" id="btns" aria-label="Ana menü"></nav>
+  <a class="ar-alt" href="ar/" aria-label="A.R.: canlanan çizimler"><img src="img/ui/ar-basla-logo.png" alt="A.R." width="410" height="431"></a>
 
   <div class="divider cz"><img class="c" src="img/divider-c.png" alt=""><img src="img/divider.png" alt="" width="1062" height="54"></div>
   <img class="note-header" src="img/ui/not-baslik.png" alt="Gitmeden not bırak" width="800" height="152">
