@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Aklımdaki her şey gece canlanır · suatilyus AR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14205a;--yel:#f5c400;--wh:#fff;--org:#f39a1e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--wh);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#ar{position:fixed;inset:0}
+.ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10}
+.ui>*{pointer-events:auto}
+#start{position:fixed;inset:0;z-index:20;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;text-align:center}
+#start h1{font:clamp(30px,9vw,52px)/1.02 Bungee,sans-serif;margin:0;color:var(--wh)}
+#start h1 span{color:var(--yel)}
+#start p{max-width:30ch;margin:0;opacity:.9}
+button{font:20px Bungee,sans-serif;background:var(--yel);color:var(--navy);border:0;border-radius:14px;padding:16px 34px;min-height:56px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--wh);outline-offset:3px}
+#hint{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,32,90,.92);padding:12px 20px;border-radius:999px;font-weight:700;white-space:nowrap;z-index:11;transition:opacity .3s}
+#ring{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);width:200px;height:8px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden;z-index:11;opacity:0;transition:opacity .3s}
+#ring i{display:block;height:100%;width:0;background:var(--yel)}
+#count{font:min(46vw,300px)/1 Bungee,sans-serif;color:var(--yel);text-shadow:0 6px 0 var(--navy),0 0 40px rgba(0,0,0,.4);opacity:0;transform:scale(.6);transition:opacity .15s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+#count.on{opacity:1;transform:scale(1)}
+#count img{width:min(60vw,340px);height:auto;display:block}
+#again{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;font-size:14px;padding:10px 16px;min-height:44px;z-index:12;display:none}
+#loading{position:fixed;inset:0;z-index:15;background:var(--navy);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#loading b{font:22px Bungee,sans-serif}
+#bar{width:220px;height:8px;border-radius:8px;background:rgba(255,255,255,.2);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--yel)}
+#err{color:var(--yel);max-width:32ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>Aklımdaki her şey<br><span>gece canlanır</span></h1>
+  <p>Kamerayı murala tut, birkaç saniye sabit bekle. Açıldıktan sonra telefonu serbestçe gezdirebilirsin.</p>
+  <button id="go">Başla</button>
+  <a href="onizleme/" style="color:var(--yel);font-weight:700">Kamera yok mu? Önizle →</a>
+  <p style="font-size:13px;opacity:.7">@suatilyus · Darağaç Kolektif</p>
+</div>
+<div id="loading"><b id="ltxt">Hazırlanıyor</b><div id="bar"><i></i></div><div id="err"></div></div>
+<div id="ar"></div>
+<div class="ui"><div id="count"></div></div>
+<div id="ring"><i></i></div>
+<div id="hint" style="opacity:0">Fotoğrafı kadraja al</div>
+<button id="again">Tekrar</button>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+}}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { MindARThree } from "mindar-image-three";
+
+// ---------- AYARLAR ----------
+const CFG = {
+  stableSeconds: 1.5,     // görsel algılandıktan sonra sabit bekleme süresi
+  countStep: 0.85,        // 3-2-1 her rakamın süresi (sn)
+  depthUnit: 0.025,       // 1 derinlik birimi (fotoğraf genişliği = 1); artırırsan daha çok açılır
+  separateSeconds: 1.4,   // ayrılma animasyonu süresi
+  stillLimit: 0.03,       // bu kadar oynarsa "sabit değil" sayılır
+  lostReset: 1.5,         // geri sayım bitmeden görsel bu kadar sn kaybolursa baştan başlar
+  calm: 7, quick: 33      // açıldıktan sonra titreme süzgeci: sakin / gerçekten oynarken takip hızı
+};
+// [dosya, derinlik]: + öne çıkar, - pencerenin ardına kaçar. Çizim sırası: alttan üste.
+// pencere: true olanlar sadece pencere açıklığında görünür (uzak manzara gibi)
+const LAYERS = [
+  {f:'k7', d:-11, pencere:true},   // gökyüzü
+  {f:'k6', d:-5,  pencere:true},   // UFO
+  {f:'k9', d:2},                   // sarı şeritler
+  {f:'k8', d:2.5},                 // "her şey biter" yazısı
+  {f:'k5', d:1.5},                 // pencere çerçevesi
+  {f:'k4', d:3},                   // duvar yazıları
+  {f:'k3', d:7},                   // saç, gövde, masa
+  {f:'k2', d:11},                  // kafatası
+  {f:'k1', d:16}                   // yüz maskesi
+];
+// pencere açıklığı, fotoğrafa göre oran (soldan, üstten, sağdan, alttan)
+const PENCERE = {x0:0.143, y0:0.200, x1:0.426, y1:0.444};
+const ASPECT = 1448/1086; // yükseklik / genişlik
+// -----------------------------
+
+const $ = id => document.getElementById(id);
+const hint = $("hint"), ring = $("ring"), ringBar = ring.firstElementChild, count = $("count");
+const setHint = t => { hint.textContent = t; hint.style.opacity = t ? 1 : 0; };
+
+// 3-2-1 görselleri: countdown/3.png, 2.png, 1.png varsa onları kullanır, yoksa yazı.
+const countImgs = {};
+for (const k of [3,2,1]) {
+  const im = new Image();
+  im.onload = () => countImgs[k] = im;
+  im.src = `countdown/${k}.png`;
+}
+function showCount(k){
+  count.innerHTML = "";
+  if (k == null) { count.classList.remove("on"); return; }
+  if (countImgs[k]) count.appendChild(countImgs[k].cloneNode()); else count.textContent = k;
+  count.classList.remove("on"); void count.offsetWidth; count.classList.add("on");
+  if (navigator.vibrate) try{navigator.vibrate(30)}catch(e){}
+}
+
+// ---------- hedef dosyası (.mind) ----------
+async function getTargetURL(){
+  // 1) Sunucuda hazır targets.mind varsa onu kullan (en hızlısı)
+  try {
+    const r = await fetch("targets.mind", {cache:"no-cache"});
+    const ct = r.headers.get("content-type") || "";
+    if (r.ok && !ct.includes("html")) return URL.createObjectURL(await r.blob());
+  } catch(e){}
+  // 2) Tarayıcı önbelleği
+  const cached = await idbGet("mind").catch(()=>null);
+  if (cached) return URL.createObjectURL(new Blob([cached]));
+  // 3) Burada derle (ilk seferde 10-40 sn sürebilir)
+  $("loading").style.display = "flex";
+  $("ltxt").textContent = "Görsel hazırlanıyor";
+  const mod = await import("https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js");
+  const Compiler = mod.Compiler || window.MINDAR?.IMAGE?.Compiler;
+  const img = await loadImg("target.jpg");
+  const c = new Compiler();
+  await c.compileImageTargets([img], p => $("bar").firstElementChild.style.width = p.toFixed(0) + "%");
+  const buf = c.exportData();
+  idbSet("mind", buf).catch(()=>{});
+  await saveToSite(buf);
+  $("loading").style.display = "none";
+  return URL.createObjectURL(new Blob([buf]));
+}
+// Müdüriyet'e giriş yapılmış cihazda ilk derleme siteye de kaydedilir: sonraki ziyaretçiler beklemez
+async function saveToSite(buf){
+  let TOKEN = null; try { TOKEN = localStorage.getItem("suat-gh"); } catch(e){}
+  if (!TOKEN) return;
+  $("ltxt").textContent = "Siteye kaydediliyor";
+  const API = "https://api.github.com/repos/suatilyus/suatilyus.github.io", BR = "main";
+  const gh = async (path, opt = {}) => {
+    const r = await fetch(API + path, {cache:"no-store", ...opt, headers:{Authorization:"Bearer " + TOKEN,
+      Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28", ...(opt.body ? {"Content-Type":"application/json"} : {})}});
+    if (!r.ok) throw new Error("GitHub " + r.status); return r.json();
+  };
+  try {
+    const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    const bl = await gh("/git/blobs", {method:"POST", body:JSON.stringify({content:btoa(s), encoding:"base64"})});
+    const head = (await gh("/git/ref/heads/" + BR + "?t=" + Date.now())).object.sha;
+    const base = await gh("/git/commits/" + head);
+    const tr = await gh("/git/trees", {method:"POST", body:JSON.stringify({base_tree:base.tree.sha, tree:[{path:"ar/canlanir/targets.mind", mode:"100644", type:"blob", sha:bl.sha}]})});
+    const c = await gh("/git/commits", {method:"POST", body:JSON.stringify({message:"AR canlanır hedefi derlendi", tree:tr.sha, parents:[head]})});
+    await gh("/git/refs/heads/" + BR, {method:"PATCH", body:JSON.stringify({sha:c.sha})});
+  } catch(e){ console.warn("targets.mind siteye kaydedilemedi", e); }
+}
+function loadImg(src){ return new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=src; }); }
+function idb(){ return new Promise((ok,no)=>{ const r=indexedDB.open("suatilyus-ar",1); r.onupgradeneeded=()=>r.result.createObjectStore("k"); r.onsuccess=()=>ok(r.result); r.onerror=no; }); }
+async function idbGet(k){ const d=await idb(); return new Promise((ok,no)=>{ const q=d.transaction("k").objectStore("k").get(k); q.onsuccess=()=>ok(q.result); q.onerror=no; }); }
+async function idbSet(k,v){ const d=await idb(); return new Promise((ok,no)=>{ const t=d.transaction("k","readwrite"); t.objectStore("k").put(v,k); t.oncomplete=ok; t.onerror=no; }); }
+
+// ---------- jiroskop (telefonun yönü) ----------
+const GYRO = { ok:false, q:new THREE.Quaternion() };
+{
+  const zee = new THREE.Vector3(0,0,1), eu = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
+  const D = Math.PI/180;
+  window.addEventListener("deviceorientation", e => {
+    if (e.alpha == null) return;
+    const or = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * D;
+    eu.set(e.beta*D, e.alpha*D, -e.gamma*D, "YXZ");
+    GYRO.q.setFromEuler(eu).multiply(q1).multiply(q0.setFromAxisAngle(zee, -or));
+    GYRO.ok = true;
+  });
+}
+async function askGyro(){
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") await DeviceOrientationEvent.requestPermission(); } catch(e){}
+}
+
+// ---------- sahne ----------
+async function start(){
+  $("start").style.display = "none";
+  let targetSrc;
+  try { targetSrc = await getTargetURL(); }
+  catch(e){ $("loading").style.display="flex"; $("err").textContent="Hedef görsel hazırlanamadı. Sayfayı yenile."; return; }
+
+  const mind = new MindARThree({
+    container: $("ar"),
+    imageTargetSrc: targetSrc,
+    uiScanning: "no", uiLoading: "no",
+    filterMinCF: 0.0001, filterBeta: 0.001,   // titremeyi azaltır
+    warmupTolerance: 6, missTolerance: 8
+  });
+  const { renderer, scene, camera } = mind;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const anchor = mind.addAnchor(0);
+  // root takipçiye değil kendi tutucusuna bağlı: görsel kaybolsa da sahne kapanmaz, son yerinde sabitlenir
+  const holder = new THREE.Group(); holder.matrixAutoUpdate = false; scene.add(holder);
+  const root = new THREE.Group(); holder.add(root);
+
+  const loader = new THREE.TextureLoader();
+  const tex = src => { const t = loader.load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const mat = (t,o=1) => new THREE.MeshBasicMaterial({map:t, transparent:true, opacity:o, depthTest:false, depthWrite:false});
+
+  // arka plan: temizlenmiş zemin + üstünde orijinal fotoğraf (ayrılırken söner)
+  const bgGeo = new THREE.PlaneGeometry(1, ASPECT);
+  const bgClean = new THREE.Mesh(bgGeo, mat(tex("bg_clean.jpg")));
+  const bgOrig  = new THREE.Mesh(bgGeo, mat(tex("target.jpg")));
+  bgClean.renderOrder = 0; bgOrig.renderOrder = 1;
+  root.add(bgClean, bgOrig);
+
+  // pencere maskesi: görünmez, sadece stencil'e yazar; pencere katmanları yalnızca orada çizilir
+  const pw = PENCERE.x1 - PENCERE.x0, ph = PENCERE.y1 - PENCERE.y0;
+  const mask = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph*ASPECT), new THREE.MeshBasicMaterial({
+    colorWrite:false, depthWrite:false, depthTest:false,
+    stencilWrite:true, stencilRef:1, stencilFunc:THREE.AlwaysStencilFunc, stencilZPass:THREE.ReplaceStencilOp }));
+  mask.position.set(PENCERE.x0 + pw/2 - 0.5, (0.5 - (PENCERE.y0 + ph/2))*ASPECT, 0);
+  mask.renderOrder = 5; root.add(mask);
+
+  const layers = LAYERS.map((L, i) => {
+    const mt = mat(tex(`katman/${L.f}.webp`));
+    if (L.pencere) Object.assign(mt, { stencilWrite:true, stencilRef:1, stencilFunc:THREE.EqualStencilFunc,
+      stencilFail:THREE.KeepStencilOp, stencilZFail:THREE.KeepStencilOp, stencilZPass:THREE.KeepStencilOp });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, ASPECT), mt);
+    const base = new THREE.Vector3(0, 0, 0);
+    m.position.copy(base);
+    m.renderOrder = 10 + i;
+    root.add(m);
+    return { m, base, z: L.d * CFG.depthUnit };
+  });
+
+  // ---------- durum makinesi ----------
+  let lastK = null;
+  let state = "search", found = false, stable = 0, cTime = 0, sepT = 0, lostT = 0;
+  const camLocal = new THREE.Vector3(0,0,3);   // ayrılma anındaki kamera konumu (hedefe göre)
+  const prevPos = new THREE.Vector3(), curPos = new THREE.Vector3();
+  let havePrev = false;
+
+  // ---------- tutucu: takip varken yumuşak takip, yokken jiroskopla dünyada sabit ----------
+  const P = new THREE.Vector3(), Q = new THREE.Quaternion(), Sc = new THREE.Vector3();
+  const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(1,1,1);
+  const lp = new THREE.Vector3(), lq = new THREE.Quaternion(), ls = new THREE.Vector3(1,1,1);
+  const qRef = new THREE.Quaternion(), qD = new THREE.Quaternion();
+  let havePose = false;
+  function followAnchor(dt, smooth){
+    anchor.group.matrix.decompose(P, Q, Sc);
+    if (!(Sc.x > 1e-6)) return false;
+    if (!havePose || !smooth){ hp.copy(P); hq.copy(Q); hs.copy(Sc); havePose = true; }
+    else {
+      const yol = hp.distanceTo(P) / Sc.x, aci = hq.angleTo(Q);
+      const hiz = Math.min(1, Math.max(yol / 0.06, aci / 0.12));     // 0 = titreme, 1 = gerçek hareket
+      const k = 1 - Math.exp(-dt * (CFG.calm + CFG.quick * hiz));
+      hp.lerp(P, k); hq.slerp(Q, k); hs.lerp(Sc, k);
+    }
+    lp.copy(hp); lq.copy(hq); ls.copy(hs);
+    if (GYRO.ok) qRef.copy(GYRO.q);
+    return true;
+  }
+  function holdInWorld(){
+    // kamera ne kadar döndüyse sahneyi ters yöne çevir: duvarda asılı gibi durur
+    if (GYRO.ok){ qD.copy(GYRO.q).invert().multiply(qRef); hp.copy(lp).applyQuaternion(qD); hq.copy(qD).multiply(lq); hs.copy(ls); }
+  }
+  const setHolder = () => { holder.matrix.compose(hp, hq, hs); holder.matrixWorldNeedsUpdate = true; };
+
+  anchor.onTargetFound = () => { found = true; lostT = 0; };
+  anchor.onTargetLost  = () => { found = false; havePrev = false; };
+
+  function reset(){
+    state = "search"; stable = 0; cTime = 0; sepT = 0; havePrev = false;
+    lastK = null; showCount(null); ring.style.opacity = 0; $("again").style.display = "none";
+    root.visible = false; applySep(0); havePose = false;
+  }
+  function applySep(t){
+    const e = t<.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;   // yumuşak geçiş
+    bgOrig.material.opacity = 1 - e;
+    for (const L of layers){
+      const z = L.z * e;
+      // kompozisyonu bozmamak için: katmanı kameraya doğru çek ve küçült,
+      // böylece ayrılma anındaki bakış açısından birebir aynı görünür.
+      const k = Math.min(z / camLocal.z, 0.9);
+      L.m.position.set(
+        L.base.x + (camLocal.x - L.base.x)*k,
+        L.base.y + (camLocal.y - L.base.y)*k,
+        z);
+      L.m.scale.setScalar(1 - k);
+    }
+  }
+  reset();
+
+  $("again").onclick = reset;
+  setHint("Fotoğrafı kadraja al");
+
+  await mind.start();
+  const clock = new THREE.Clock();
+
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(clock.getDelta(), 0.1);
+
+    const opened = state === "sep" || state === "done";
+    // tutucuyu güncelle: görünürken takip et, açıldıktan sonra kaybolursa yerinde sabit tut
+    if (found) followAnchor(dt, opened); else if (opened && havePose) holdInWorld();
+    setHolder();
+
+    if (opened){
+      // ilk gösterimden sonra kamera serbest: kaybolsa da kapanmaz, sadece Tekrar sıfırlar
+      if (state === "sep"){
+        sepT += dt / CFG.separateSeconds;
+        applySep(Math.min(1, sepT));
+        if (sepT >= 1){ state = "done"; $("again").style.display = "block"; setHint("Artık telefonu gezdirebilirsin"); setTimeout(() => { if (state === "done") setHint(""); }, 3500); }
+      } else {
+        const t = clock.elapsedTime;
+        layers.forEach((L,i) => { L.m.position.z = L.z + Math.sin(t*1.4 + i)*0.004; });
+      }
+    }
+    else if (!found){
+      lostT += dt;
+      if (state === "count" && lostT > 0.6) reset();      // geri sayımda kaybolursa baştan
+      if (state === "search"){ setHint("Muralı kadraja al"); ring.style.opacity = 0; stable = 0; }
+    } else {
+      // ne kadar oynuyor?
+      anchor.group.updateMatrixWorld();
+      curPos.setFromMatrixPosition(anchor.group.matrixWorld);
+      const scale = new THREE.Vector3().setFromMatrixScale(anchor.group.matrixWorld).x || 1;
+      const move = havePrev ? curPos.distanceTo(prevPos) / scale : 1;
+      prevPos.copy(curPos); havePrev = true;
+      const still = move < CFG.stillLimit;
+
+      if (state === "search"){
+        stable = still ? stable + dt : Math.max(0, stable - dt*2);
+        ring.style.opacity = 1;
+        ringBar.style.width = Math.min(100, stable/CFG.stableSeconds*100) + "%";
+        setHint(still ? "Buldum, böyle kal…" : "Buldum, telefonu sabit tut");
+        if (stable >= CFG.stableSeconds){ state = "count"; cTime = 0; lastK = 3; ring.style.opacity = 0; setHint(""); showCount(3); }
+      }
+      else if (state === "count"){
+        cTime += dt;
+        const k = 3 - Math.floor(cTime / CFG.countStep);
+        if (k >= 1 && k !== lastK){ lastK = k; showCount(k); }
+        if (cTime >= CFG.countStep*3){
+          showCount(null);
+          // ayrılma anındaki kamerayı hedefin koordinatlarına çevir
+          camLocal.set(0,0,0); camera.updateMatrixWorld(); holder.updateMatrixWorld(true);
+          camLocal.setFromMatrixPosition(camera.matrixWorld);
+          root.worldToLocal(camLocal);
+          if (camLocal.z < 0.3) camLocal.z = 0.3;
+          root.visible = true; state = "sep"; sepT = 0;
+        }
+      }
+    }
+    renderer.render(scene, camera);
+  });
+}
+
+$("go").addEventListener("click", () => { askGyro(); start().catch(e => {
+  $("loading").style.display = "flex"; $("ltxt").textContent = "Kamera açılamadı";
+  $("err").textContent = "Tarayıcıya kamera izni ver ve sayfayı https üzerinden aç.";
+  console.error(e);
+}); });
+</script>
+</body>
+</html>
