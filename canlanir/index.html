@@ -39,6 +39,7 @@ button:focus-visible{outline:3px solid var(--wh);outline-offset:3px}
   <h1>Aklımdaki her şey<br><span>gece canlanır</span></h1>
   <p>Kamerayı murala tut, birkaç saniye sabit bekle. Açıldıktan sonra telefonu serbestçe gezdirebilirsin.</p>
   <button id="go">Başla</button>
+  <a href="onizleme/" style="color:var(--yel);font-weight:700">Kamera yok mu? Önizle →</a>
   <p style="font-size:13px;opacity:.7">@suatilyus · Darağaç Kolektif</p>
 </div>
 <div id="loading"><b id="ltxt">Hazırlanıyor</b><div id="bar"><i></i></div><div id="err"></div></div>
@@ -63,24 +64,27 @@ import { MindARThree } from "mindar-image-three";
 const CFG = {
   stableSeconds: 2.0,     // görsel algılandıktan sonra sabit bekleme süresi
   countStep: 0.85,        // 3-2-1 her rakamın süresi (sn)
-  depthStep: 0.045,       // katmanlar arası derinlik (fotoğraf genişliği = 1)
+  depthUnit: 0.025,       // 1 derinlik birimi (fotoğraf genişliği = 1); artırırsan daha çok açılır
   separateSeconds: 1.4,   // ayrılma animasyonu süresi
   stillLimit: 0.012,      // bu kadar oynarsa "sabit değil" sayılır
   lostReset: 1.5,         // geri sayım bitmeden görsel bu kadar sn kaybolursa baştan başlar
   calm: 7, quick: 33      // açıldıktan sonra titreme süzgeci: sakin / gerçekten oynarken takip hızı
 };
-// 1 en önde, 9 en arkada. x,y,w,h: fotoğrafa göre oran (0-1)
+// [dosya, derinlik]: + öne çıkar, - pencerenin ardına kaçar. Çizim sırası: alttan üste.
+// pencere: true olanlar sadece pencere açıklığında görünür (uzak manzara gibi)
 const LAYERS = [
-  {n:1,x:0.50092,y:0.18094,w:0.15930,h:0.20442},
-  {n:2,x:0.61326,y:0.20373,w:0.15285,h:0.17265},
-  {n:3,x:0.52947,y:0.16782,w:0.45120,h:0.46892},
-  {n:4,x:0.11878,y:0.13467,w:0.86556,h:0.44682},
-  {n:5,x:0.13904,y:0.19751,w:0.29190,h:0.25000},
-  {n:6,x:0.32689,y:0.33149,w:0.05249,h:0.06285},
-  {n:7,x:0.16114,y:0.21340,w:0.26427,h:0.22030},
-  {n:8,x:0.15838,y:0.44406,w:0.26888,h:0.04282},
-  {n:9,x:0.14825,y:0.43508,w:0.29006,h:0.05525}
+  {f:'k7', d:-11, pencere:true},   // gökyüzü
+  {f:'k6', d:-5,  pencere:true},   // UFO
+  {f:'k9', d:2},                   // sarı şeritler
+  {f:'k8', d:2.5},                 // "her şey biter" yazısı
+  {f:'k5', d:1.5},                 // pencere çerçevesi
+  {f:'k4', d:3},                   // duvar yazıları
+  {f:'k3', d:7},                   // saç, gövde, masa
+  {f:'k2', d:11},                  // kafatası
+  {f:'k1', d:16}                   // yüz maskesi
 ];
+// pencere açıklığı, fotoğrafa göre oran (soldan, üstten, sağdan, alttan)
+const PENCERE = {x0:0.143, y0:0.200, x1:0.426, y1:0.444};
 const ASPECT = 1448/1086; // yükseklik / genişlik
 // -----------------------------
 
@@ -203,13 +207,24 @@ async function start(){
   bgClean.renderOrder = 0; bgOrig.renderOrder = 1;
   root.add(bgClean, bgOrig);
 
-  const layers = LAYERS.map(L => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(L.w, L.h*ASPECT), mat(tex(`layers/${L.n}.png`)));
-    const base = new THREE.Vector3(L.x + L.w/2 - 0.5, (0.5 - (L.y + L.h/2))*ASPECT, 0);
+  // pencere maskesi: görünmez, sadece stencil'e yazar; pencere katmanları yalnızca orada çizilir
+  const pw = PENCERE.x1 - PENCERE.x0, ph = PENCERE.y1 - PENCERE.y0;
+  const mask = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph*ASPECT), new THREE.MeshBasicMaterial({
+    colorWrite:false, depthWrite:false, depthTest:false,
+    stencilWrite:true, stencilRef:1, stencilFunc:THREE.AlwaysStencilFunc, stencilZPass:THREE.ReplaceStencilOp }));
+  mask.position.set(PENCERE.x0 + pw/2 - 0.5, (0.5 - (PENCERE.y0 + ph/2))*ASPECT, 0);
+  mask.renderOrder = 5; root.add(mask);
+
+  const layers = LAYERS.map((L, i) => {
+    const mt = mat(tex(`katman/${L.f}.webp`));
+    if (L.pencere) Object.assign(mt, { stencilWrite:true, stencilRef:1, stencilFunc:THREE.EqualStencilFunc,
+      stencilFail:THREE.KeepStencilOp, stencilZFail:THREE.KeepStencilOp, stencilZPass:THREE.KeepStencilOp });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, ASPECT), mt);
+    const base = new THREE.Vector3(0, 0, 0);
     m.position.copy(base);
-    m.renderOrder = 20 - L.n;           // 9 önce, 1 en son çizilir
+    m.renderOrder = 10 + i;
     root.add(m);
-    return { m, base, z: (10 - L.n) * CFG.depthStep };
+    return { m, base, z: L.d * CFG.depthUnit };
   });
 
   // ---------- durum makinesi ----------
