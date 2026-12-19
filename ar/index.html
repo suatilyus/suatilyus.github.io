@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#111">
 <link rel="icon" href="../img/icon-192.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"suat-skinny";src:url(../dosyalar/suatilyus-skinny-regular.ttf) format("truetype");font-display:swap}
 @font-face{font-family:"suat-hand";src:url(../dosyalar/suatilyus-hand-regular.ttf) format("truetype");font-display:swap}
@@ -39,10 +41,10 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 .basla{font-family:"suat-skinny",sans-serif;font-size:9vw;max-width:100%;line-height:1;border:4px solid #111;border-radius:99px;padding:12px 34px;background:#e93e5e;color:#fff;box-shadow:4px 4px 0 #111;cursor:pointer}
 .basla:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
 .hedefler{display:flex;gap:10px;justify-content:center}
-.basla-btn{background:none;border:0;padding:0;margin:8px 0 0;cursor:pointer;width:50vw;max-width:250px;-webkit-touch-callout:none;touch-action:manipulation;animation:nabiz 1.8s ease-in-out infinite}
+.basla-btn{background:none;border:0;padding:0;margin:8px 0 0;cursor:pointer;width:50vw;max-width:250px;-webkit-touch-callout:none;touch-action:manipulation}
 .basla-btn img{display:block;width:100%;height:auto}
-.basla-btn:active{animation:none;transform:scale(.92)}
-.basla-btn:disabled{opacity:.45;animation:none}
+.basla-btn:active{transform:scale(.95)}
+.basla-btn:disabled{opacity:.45}
 @keyframes nabiz{0%,55%,100%{transform:scale(1)}70%{transform:scale(1.06)}85%{transform:scale(.98)}}
 .ar-talimat{width:68vw;max-width:340px;height:auto}
 .ar-serit{width:84vw;max-width:420px;height:auto;margin-top:4px}
@@ -71,6 +73,11 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 .cerceve i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 14px}
 .cerceve i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 14px 0}
 .cerceve.gizli{opacity:0}
+/* top strip: event name in pixel letters */
+.deger{flex-shrink:0;align-self:stretch;margin:calc(-1*(env(safe-area-inset-top) + 18px)) -24px 6px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:#f7d117;color:#0b5563;font-family:"Pixelify Sans",monospace;font-weight:600;font-size:clamp(15px,5.2vw,30px);line-height:1.15;text-align:center;letter-spacing:.01em}
+/* duvar countdown */
+.sayac{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:"suat-skinny",sans-serif;font-size:min(46vw,300px);line-height:1;color:#f7d117;text-shadow:0 6px 0 #0b5563,0 0 40px rgba(0,0,0,.45)}
+.sayac[hidden]{display:none}
 </style>
 <script>
 /* eski kopya koruması (ortak.js'deki gibi): tarayıcı bu sayfanın eski halini tuttuysa bir kere yenile.
@@ -96,10 +103,11 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
 <div id="ar"></div>
 
 <div class="kat" id="giris">
+  <div class="deger">Aklımdaki Her Şeye Değer 53</div>
   <a class="ana-btn" href="../" aria-label="Ana sayfaya dön"><img src="../img/ui/anasayfa-tabela.png" alt="Ana sayfa" width="874" height="294"></a>
   <img class="ar-banner" src="../img/ui/ar-banner.png" alt="suatilyus iftiharla sunar moruk" width="1100" height="238">
   <img class="ar-yazi" src="../img/ui/ar-yazi.png" alt="Bazı basılı işleri canlandırır…" width="1000" height="224">
-  <button class="basla-btn" id="basla" type="button" aria-label="Başla: kamerayı aç"><img src="../img/ui/ar-basla.png" alt="Başla" width="886" height="889"></button>
+  <button class="basla-btn" id="basla" type="button" aria-label="Başla: kamerayı aç"><img src="../img/ui/ar-basla-logo.png" alt="A.R. — başla" width="410" height="431"></button>
   <img class="ar-talimat" src="../img/ui/ar-talimat.png" alt="Kameraya izin ver, bekle. Çizim elinde yoksa başka telefondan aç…" width="1080" height="333">
   <div class="hedefler">
     <a data-ad="pixel" href="hedef/pixel.jpg" target="_blank" rel="noopener"><img src="hedef/pixel.jpg" alt="Çizim 1"></a>
@@ -109,8 +117,8 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
     <a data-ad="iskelet" href="hedef/iskelet.jpg" target="_blank" rel="noopener"><img src="hedef/iskelet.jpg" alt="Çizim 5: İskelet"></a>
     <a data-ad="pafkuf" href="hedef/pafkuf-kart.jpg" target="_blank" rel="noopener"><img src="hedef/pafkuf-kart.jpg" alt="Çizim 6: Power Pafkuf"></a>
     <a data-ad="kupa" href="hedef/kupa.jpg" target="_blank" rel="noopener"><img src="hedef/kupa.jpg" alt="Çizim 7: Kupa Papazı (iskambil kartı)"></a>
+    <a data-ad="aklimdaki" href="hedef/aklimdaki.jpg" target="_blank" rel="noopener"><img src="hedef/aklimdaki.jpg" alt="Çizim 8: Aklımdaki her şey gece canlanır (duvar)"></a>
   </div>
-  <a class="geri" href="canlanir/" style="margin-top:14px">Aklımdaki her şey gece canlanır (duvar) →</a>
   <img class="ar-serit" src="../img/ui/ar-serit.png" alt="Şimdilik çalışan çizimler bunlar, yakında artacak" width="1311" height="185">
   <p class="uyari" id="izinNot" hidden>safari her seferinde kamera izni sormasın diye: adres çubuğundaki <span class="kor">aA</span> → web sitesi ayarları → kamera → izin ver.</p>
   <a class="geri" href="../">← suatilyus.com'a dön</a>
@@ -127,9 +135,10 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
 
 <div class="ust" id="ust" hidden>
   <button class="dugme" id="cik" type="button">← ÇIK</button>
-  <span style="display:flex;gap:8px"><button class="dugme" id="elle" type="button" hidden>ELİNE AL</button><button class="dugme" id="ses" type="button" hidden>SESİ AÇ</button></span>
+  <span style="display:flex;gap:8px"><button class="dugme" id="elle" type="button" hidden>ELİNE AL</button><button class="dugme" id="ses" type="button" hidden>SESİ AÇ</button><button class="dugme" id="tekrar" type="button" hidden>TEKRAR</button></span>
 </div>
 <div class="cerceve" id="cerceve" hidden><i></i><i></i><i></i><i></i></div>
+<div class="sayac" id="sayac" hidden></div>
 <div class="ipucu" id="ipucu" hidden>telefonu çizime tut…</div>
 
 <script type="module">
@@ -162,8 +171,14 @@ const ESER = {
   //   Suat'ın kâğıt kesik katmanları, arkadan öne: tam kart → figür → yan parçalar + as → yan parçalar (assız, asın önünde) → çerçeve → köşe K'ler
   kupa:  { tip: 'kat', oran: 1400 / 1000, klasor: 'katman/kupa/', ara: 0.065, katman: [
     ['1-kart', 1], ['2-figur', 1], ['3-yanlar-as', 1], ['4-yanlar', 1], ['4-cerceve', 1], ['5-koseler', 1]] },
+  // Aklımdaki her şey gece canlanır (Değer 53 duvarı): 1.5 sn sabit → 3-2-1 → katmanlar ayrılır, sonra kamera serbest.
+  //   katman: [dosya, derinlik, pencere]: + öne çıkar, - pencerenin ardına kaçar; pencere=1 olanlar sadece pencere açıklığında görünür.
+  //   Çizim sırası alttan üste. birim: 1 derinlik kaç birim (çizim genişliği = 1); artırırsan daha çok açılır.
+  aklimdaki: { tip: 'duvar', oran: 1448 / 1086, klasor: 'katman/aklimdaki/', zemin: 'zemin.jpg', birim: 0.025,
+    pencere: { x0: 0.143, y0: 0.200, x1: 0.426, y1: 0.444 }, katman: [
+    ['k7', -11, 1], ['k6', -5, 1], ['k9', 2], ['k8', 2.5], ['k5', 1.5], ['k4', 3], ['k3', 7], ['k2', 11], ['k1', 16]] },
 };
-const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa'];   // hedefler.mind holds the drawings in this same order; ar/derle.html appends new ones at the end
+const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa', 'aklimdaki'];   // hedefler.mind holds the drawings in this same order; ar/derle.html appends new ones at the end
 
 const $ = id => document.getElementById(id);
 const tek = new URLSearchParams(location.search).get('d');
@@ -211,6 +226,8 @@ const katlar = [];                                 // every Kat Kat drawing
 const katim = () => katlar.find(k => k.elde()) || katlar.find(k => k.gor()) || null;   // the one ELİNE AL / gestures act on
 
 $('basla').onclick = async () => {
+  // iOS: telefonun yön sensörü izni (duvar açıldıktan sonra kamera gezdirilince sahne duvarda sabit kalsın)
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {}
   $('basla').disabled = true;
   $('bekle').hidden = false;
   // sound on from the start: unlock each video with sound inside this tap (iOS allows it only here); muted fallback if refused
@@ -241,8 +258,9 @@ $('cik').onclick = () => {
   calisiyor = false; mind.renderer.setAnimationLoop(null);
   seslenen().forEach(v => v.pause());
   katlar.forEach(k => { k.birak(true); k.sifirla(); });
+  duvarlar.forEach(d => d.sifirla());
   try { mind.stop(); } catch (e) {}
-  $('ust').hidden = true; $('cerceve').hidden = true; $('ipucu').hidden = true; $('ses').hidden = true; $('elle').hidden = true;
+  $('ust').hidden = true; $('cerceve').hidden = true; $('ipucu').hidden = true; $('ses').hidden = true; $('elle').hidden = true; $('tekrar').hidden = true; $('sayac').hidden = true;
   $('giris').hidden = false;
 };
 
@@ -254,7 +272,9 @@ function kur(MIND) {
   });
   mind.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   LISTE.forEach((ad, i) => {
-    const e = ESER[ad], a = mind.addAnchor(i), g = yumusat(a);
+    const e = ESER[ad], a = mind.addAnchor(i);
+    if (e.tip === 'duvar') { duvarlar.push(duvarKur(a, e, ad)); return; }
+    const g = yumusat(a);
     if (e.tip === 'kat') katlar.push(katKur(a, g, e, ad));
     else videoKur(a, g, e, VIDEO[ad]);
   });
@@ -375,6 +395,104 @@ function katKur(a1, g, e, ad) {
   };
 }
 
+/* ---------- Duvar ----------
+   İlk gösterimde telefon sabit durmalı: 1.5 sn → 3-2-1 → katmanlar ayrılır.
+   Ayrıldıktan sonra kamera serbest: görüntü kaçarsa sahne kapanmaz, telefonun yön sensörüyle
+   duvarda asılı gibi durur; duvar tekrar görününce yumuşakça ona oturur. TEKRAR baştan başlatır. */
+const duvarlar = [];
+const GYRO = { ok: false, q: new THREE.Quaternion() };
+{
+  const zee = new THREE.Vector3(0, 0, 1), eu = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(.5), 0, 0, Math.sqrt(.5)), D = Math.PI / 180;
+  window.addEventListener('deviceorientation', ev => {
+    if (ev.alpha == null) return;
+    const or = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * D;
+    eu.set(ev.beta * D, ev.alpha * D, -ev.gamma * D, 'YXZ');
+    GYRO.q.setFromEuler(eu).multiply(q1).multiply(q0.setFromAxisAngle(zee, -or)); GYRO.ok = true;
+  });
+}
+const sayac = k => { const s = $('sayac'); if (k == null) { s.hidden = true; return; } s.textContent = k; s.hidden = false; if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} };
+function duvarKur(a, e, ad) {
+  const ASP = e.oran, U = e.birim || 0.025, SABIT = 1.5, ADIM = 0.85, AYRIL = 1.4, OYNAMA = 0.03;
+  const holder = new THREE.Group(); holder.matrixAutoUpdate = false; mind.scene.add(holder);
+  const root = new THREE.Group(); root.visible = false; holder.add(root);
+  const mat = src => new THREE.MeshBasicMaterial({ map: tex(src), transparent: true, depthTest: false, depthWrite: false });
+  const geo = new THREE.PlaneGeometry(1, ASP);
+  const zemin = new THREE.Mesh(geo, mat(`${e.klasor}${e.zemin}${V}`)); zemin.renderOrder = 100;
+  const foto = new THREE.Mesh(geo, mat(`hedef/${ad}.jpg${V}`)); foto.renderOrder = 101;
+  root.add(zemin, foto);
+  // pencere maskesi: görünmez, stencil'e yazar; pencere katmanları sadece orada çizilir
+  const W = e.pencere, pw = W.x1 - W.x0, ph = W.y1 - W.y0;
+  const maske = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph * ASP), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false,
+    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+  maske.position.set(W.x0 + pw / 2 - .5, (.5 - (W.y0 + ph / 2)) * ASP, 0); maske.renderOrder = 102; root.add(maske);
+  const kats = e.katman.map(([f, d, pen], i) => {
+    const mt = mat(`${e.klasor}${f}.webp${V}`);
+    if (pen) Object.assign(mt, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc,
+      stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp });
+    const m = new THREE.Mesh(geo, mt); m.renderOrder = 110 + i; root.add(m);
+    return { m, z: d * U };
+  });
+  const cam = new THREE.Vector3(0, 0, 3);
+  const ayir = t => {
+    const k0 = ease(t); foto.material.opacity = 1 - k0;
+    kats.forEach(L => { const z = L.z * k0, k = Math.min(z / cam.z, .9); L.m.position.set(cam.x * k, cam.y * k, z); L.m.scale.setScalar(1 - k); });
+  };
+  // tutucu: görünürken yumuşak takip, kaybolunca yön sensörüyle dünyada sabit
+  const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
+  const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(1, 1, 1);
+  const lp = new THREE.Vector3(), lq = new THREE.Quaternion(), ls = new THREE.Vector3(1, 1, 1);
+  const qRef = new THREE.Quaternion(), qD = new THREE.Quaternion(), once = new THREE.Vector3();
+  let durum = 'ara', gor = false, sabit = 0, sayT = 0, ayT = 0, kayipT = 0, son = null, poz = false, onceVar = false;
+  const takip = (dt, yumusak) => {
+    a.group.matrix.decompose(P, Q, S); if (!(S.x > 1e-6)) return;
+    if (!poz || !yumusak) { hp.copy(P); hq.copy(Q); hs.copy(S); poz = true; }
+    else {
+      const hiz = Math.min(1, Math.max(hp.distanceTo(P) / S.x / 0.06, hq.angleTo(Q) / 0.12));
+      const k = 1 - Math.exp(-dt * (7 + 33 * hiz)); hp.lerp(P, k); hq.slerp(Q, k); hs.lerp(S, k);
+    }
+    lp.copy(hp); lq.copy(hq); ls.copy(hs); if (GYRO.ok) qRef.copy(GYRO.q);
+  };
+  const dunyada = () => { if (!GYRO.ok) return; qD.copy(GYRO.q).invert().multiply(qRef); hp.copy(lp).applyQuaternion(qD); hq.copy(qD).multiply(lq); hs.copy(ls); };
+  const sifirla = () => {
+    durum = 'ara'; sabit = 0; sayT = 0; ayT = 0; son = null; poz = false; onceVar = false;
+    root.visible = false; ayir(0); sayac(null); $('tekrar').hidden = true;
+  };
+  a.onTargetFound = () => { gor = true; kayipT = 0; if (durum === 'ara' || durum === 'say') { bul(true); ipucu('buldum, telefonu sabit tut'); } };
+  a.onTargetLost = () => { gor = false; onceVar = false; if (durum === 'ara') bul(false); };
+  sahne.push(dt => {
+    const acik = durum === 'ayril' || durum === 'tamam';
+    if (gor) takip(dt, acik); else if (acik && poz) dunyada();
+    holder.matrix.compose(hp, hq, hs); holder.matrixWorldNeedsUpdate = true;
+    if (acik) {
+      if (durum === 'ayril') {
+        ayT += dt / AYRIL; ayir(Math.min(1, ayT));
+        if (ayT >= 1) { durum = 'tamam'; ipucu('artık telefonu gezdirebilirsin'); setTimeout(() => { if (durum === 'tamam') ipucu(''); }, 3500); }
+      } else { const t = performance.now() / 1000; kats.forEach((L, i) => { L.m.position.z = L.z + Math.sin(t * 1.4 + i) * .004; }); }
+      return;
+    }
+    if (!gor) { kayipT += dt; if (durum === 'say' && kayipT > .6) { sifirla(); bul(false); } return; }
+    a.group.matrix.decompose(P, Q, S);
+    const oyna = onceVar ? P.distanceTo(once) / Math.max(1e-6, S.x) : 1; once.copy(P); onceVar = true;
+    const durgun = oyna < OYNAMA;
+    if (durum === 'ara') {
+      sabit = durgun ? sabit + dt : Math.max(0, sabit - dt * 2);
+      ipucu(durgun ? 'buldum, böyle kal…' : 'buldum, telefonu sabit tut');
+      if (sabit >= SABIT) { durum = 'say'; sayT = 0; son = 3; sayac(3); ipucu(''); }
+    } else if (durum === 'say') {
+      sayT += dt; const k = 3 - Math.floor(sayT / ADIM);
+      if (k >= 1 && k !== son) { son = k; sayac(k); }
+      if (sayT >= ADIM * 3) {
+        sayac(null);
+        holder.updateMatrixWorld(true); mind.camera.updateMatrixWorld();
+        cam.setFromMatrixPosition(mind.camera.matrixWorld); root.worldToLocal(cam); if (cam.z < .3) cam.z = .3;
+        root.visible = true; durum = 'ayril'; ayT = 0; $('tekrar').hidden = false; $('cerceve').classList.add('gizli');
+      }
+    }
+  });
+  return { sifirla, acik: () => durum === 'ayril' || durum === 'tamam' };
+}
+$('tekrar').onclick = () => { duvarlar.forEach(d => d.sifirla()); bul(false); };
+
 /* ELİNE AL button + gestures */
 $('elle').onclick = () => { const k = katim(); if (k) k.elde() ? k.birak() : k.al(); };
 let dokun = {}, ilk = null;
@@ -416,6 +534,7 @@ function dongu() {
 }
 
 function bul(var_) {
+  if (!var_ && duvarlar.some(d => d.acik())) return;   // duvar açıkken çerçeve/ipucu geri gelmesin
   $('cerceve').classList.toggle('gizli', var_);
   if (!var_) { $('ses').hidden = true; ipucu('telefonu çizime tut…'); }
 }
