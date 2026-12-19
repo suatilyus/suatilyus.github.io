@@ -504,9 +504,7 @@ function duvarKur(a, e, ad) {
   const root = new THREE.Group(); root.visible = false; holder.add(root);
   const mat = src => new THREE.MeshBasicMaterial({ map: tex(src), transparent: true, depthTest: false, depthWrite: false });
   const geo = new THREE.PlaneGeometry(1, ASP);
-  const zemin = new THREE.Mesh(geo, mat(`${e.klasor}${e.zemin}${V}`)); zemin.renderOrder = 100;
-  const foto = new THREE.Mesh(geo, mat(`hedef/${ad}.jpg${V}`)); foto.renderOrder = 101;
-  root.add(zemin, foto);
+  // alt referans yok: odanın içinde sadece PNG katmanlar görünür (arkada gerçek duvar, kameradan)
   // pencere maskesi: görünmez, stencil'e yazar; pencere katmanları sadece orada çizilir
   const W = e.pencere, pw = W.x1 - W.x0, ph = W.y1 - W.y0;
   const maske = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph * ASP), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false,
@@ -521,7 +519,7 @@ function duvarKur(a, e, ad) {
   });
   const cam = new THREE.Vector3(0, 0, 3);
   const ayir = t => {
-    const k0 = ease(t); foto.material.opacity = 1 - k0;
+    const k0 = ease(t);
     kats.forEach(L => { const z = L.z * k0, k = Math.min(z / cam.z, .9); L.m.position.set(cam.x * k, cam.y * k, z); L.m.scale.setScalar(1 - k); });
   };
   // tutucu: görünürken yumuşak takip, kaybolunca yön sensörüyle dünyada sabit
@@ -548,7 +546,9 @@ function duvarKur(a, e, ad) {
   a.onTargetLost = () => { gor = false; onceVar = false; if (durum === 'ara') bul(false); };
   sahne.push(dt => {
     const acik = durum === 'ayril' || durum === 'tamam';
-    if (gor) takip(dt, acik); else if (acik && poz) dunyada();
+    // açılmadan önce yumuşak takip; açıldıktan sonra takip bırakılır, sahne duvarda kilitli kalır
+    // (telefonun yön sensörüyle döndükçe yerinde durur, görüntü kaçsa da kapanmaz)
+    if (acik) { if (poz) dunyada(); } else if (gor) takip(dt, true);
     holder.matrix.compose(hp, hq, hs); holder.matrixWorldNeedsUpdate = true;
     if (acik) {
       if (durum === 'ayril') {
@@ -563,7 +563,8 @@ function duvarKur(a, e, ad) {
     const durgun = oyna < OYNAMA;
     if (durum === 'ara') {
       sabit = durgun ? sabit + dt : Math.max(0, sabit - dt * 2);
-      ipucu(durgun ? 'buldum, böyle kal…' : 'buldum, telefonu sabit tut');
+      const izinLazim = !GYRO.ok && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function';
+      ipucu(izinLazim ? 'buldum · sabitlemek için ekrana bir kez dokun' : durgun ? 'buldum, böyle kal…' : 'buldum, telefonu sabit tut');
       if (sabit >= SABIT) { durum = 'say'; sayT = 0; son = 3; sayac(3); ipucu(''); }
     } else if (durum === 'say') {
       sayT += dt; const k = 3 - Math.floor(sayT / ADIM);
@@ -572,6 +573,7 @@ function duvarKur(a, e, ad) {
         sayac(null);
         holder.updateMatrixWorld(true); mind.camera.updateMatrixWorld();
         cam.setFromMatrixPosition(mind.camera.matrixWorld); root.worldToLocal(cam); if (cam.z < .3) cam.z = .3;
+        lp.copy(hp); lq.copy(hq); ls.copy(hs); if (GYRO.ok) qRef.copy(GYRO.q);   // kilit anı
         root.visible = true; durum = 'ayril'; ayT = 0; $('tekrar').hidden = false; $('cerceve').classList.add('gizli');
       }
     }
