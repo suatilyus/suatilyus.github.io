@@ -125,7 +125,7 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
     <div class="hd" data-ad="iskelet"><button class="sec" type="button" aria-label="Çizim 5: İskelet: canlandır"><img src="hedef/iskelet.jpg" alt="Çizim 5: İskelet"></button><a class="buyut" href="hedef/iskelet.jpg" target="_blank" rel="noopener" aria-label="Çizim 5: İskelet: görseli büyük aç">⤢</a></div>
     <div class="hd" data-ad="pafkuf"><button class="sec" type="button" aria-label="Çizim 6: Power Pafkuf: canlandır"><img src="hedef/pafkuf-kart.jpg" alt="Çizim 6: Power Pafkuf"></button><a class="buyut" href="hedef/pafkuf-kart.jpg" target="_blank" rel="noopener" aria-label="Çizim 6: Power Pafkuf: görseli büyük aç">⤢</a></div>
     <div class="hd" data-ad="kupa"><button class="sec" type="button" aria-label="Çizim 7: Kupa Papazı (iskambil kartı): canlandır"><img src="hedef/kupa.jpg" alt="Çizim 7: Kupa Papazı (iskambil kartı)"></button><a class="buyut" href="hedef/kupa.jpg" target="_blank" rel="noopener" aria-label="Çizim 7: Kupa Papazı (iskambil kartı): görseli büyük aç">⤢</a></div>
-    <div class="hd" data-ad="aklimdaki"><button class="sec" type="button" aria-label="Çizim 8: Aklımdaki her şey gece canlanır (duvar): canlandır"><img src="hedef/aklimdaki.jpg" alt="Çizim 8: Aklımdaki her şey gece canlanır (duvar)"></button><a class="buyut" href="hedef/aklimdaki.jpg" target="_blank" rel="noopener" aria-label="Çizim 8: Aklımdaki her şey gece canlanır (duvar): görseli büyük aç">⤢</a></div>
+    <div class="hd" data-ad="duvar"><button class="sec" type="button" aria-label="Çizim 8: Aklımdaki her şey gece canlanır (duvar): canlandır"><img src="hedef/duvar.jpg" alt="Çizim 8: Aklımdaki her şey gece canlanır (duvar)"></button><a class="buyut" href="hedef/duvar.jpg" target="_blank" rel="noopener" aria-label="Çizim 8: Aklımdaki her şey gece canlanır (duvar): görseli büyük aç">⤢</a></div>
   </div>
   <img class="ar-serit" src="../img/ui/ar-serit.png" alt="Şimdilik çalışan çizimler bunlar, yakında artacak" width="1311" height="185">
   <p class="uyari" id="izinNot" hidden>safari her seferinde kamera izni sormasın diye: adres çubuğundaki <span class="kor">aA</span> → web sitesi ayarları → kamera → izin ver.</p>
@@ -182,15 +182,22 @@ const ESER = {
   // Aklımdaki her şey gece canlanır (Değer 53 duvarı): 1.5 sn sabit → 3-2-1 → katmanlar ayrılır, sonra kamera serbest.
   //   katman: [dosya, derinlik, pencere]: + öne çıkar, - pencerenin ardına kaçar; pencere=1 olanlar sadece pencere açıklığında görünür.
   //   Çizim sırası alttan üste. birim: 1 derinlik kaç birim (çizim genişliği = 1); artırırsan daha çok açılır.
-  aklimdaki: { tip: 'duvar', oran: 1448 / 1086, klasor: 'katman/aklimdaki/', zemin: 'zemin.jpg', birim: 0.025,
+  // aklimdaki: ilk denemede hedef bütün odanın fotoğrafıydı (tavan + yer + yan duvar = düz değil, takip bozuluyordu).
+  //   hedefler.mind'da yeri durduğu için listede kalıyor ama kullanılmıyor.
+  aklimdaki: { tip: 'eski' },
+  // duvar: hedef sadece arka duvar (düz yüzey → sağlam takip). kirp: hedef/duvar.jpg, katmanların çizildiği
+  //   tam fotoğrafın (1086x1448) hangi parçası; katmanlar tam fotoğrafa göre yerleşir.
+  duvar: { tip: 'duvar', oran: 1448 / 1086, klasor: 'katman/aklimdaki/', birim: 0.025,
+    kirp: { x0: 0.10, y0: 0.13, x1: 0.97, y1: 0.60 },
     pencere: { x0: 0.143, y0: 0.200, x1: 0.426, y1: 0.444 }, katman: [
     ['k7', -11, 1], ['k6', -5, 1], ['k9', 2], ['k8', 2.5], ['k5', 1.5], ['k4', 3], ['k3', 7], ['k2', 11], ['k1', 16]] },
 };
-const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa', 'aklimdaki'];   // hedefler.mind holds the drawings in this same order; ar/derle.html appends new ones at the end
+const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa', 'aklimdaki', 'duvar'];   // hedefler.mind holds the drawings in this same order; ar/derle.html appends new ones at the end
 
 const $ = id => document.getElementById(id);
 const URLP = new URLSearchParams(location.search);
-const URL_TEK = ESER[URLP.get('d')] ? URLP.get('d') : null;
+const URL_D = URLP.get('d') === 'aklimdaki' ? 'duvar' : URLP.get('d');   // eski duvar linki yeni hedefe
+const URL_TEK = ESER[URL_D] && ESER[URL_D].tip !== 'eski' ? URL_D : null;
 let tek = URL_TEK;                       // tek çizim seçildiyse sadece onun hedef-<ad>.mind dosyası yüklenir (çok daha hızlı)
 let LISTE = tek ? [tek] : TUM;
 const V = '?v=' + (window.SURUM || '');          // so a new .mind / layer never comes from an old cache
@@ -311,7 +318,8 @@ function kur(MIND) {
   });
   mind.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   LISTE.forEach((ad, i) => {
-    const e = ESER[ad], a = mind.addAnchor(i);
+    const e = ESER[ad]; if (e.tip === 'eski') return;
+    const a = mind.addAnchor(i);
     if (e.tip === 'duvar') { duvarlar.push(duvarKur(a, e, ad)); return; }
     const g = yumusat(a);
     if (e.tip === 'kat') katlar.push(katKur(a, g, e, ad));
@@ -502,6 +510,10 @@ function duvarKur(a, e, ad) {
   const ASP = e.oran, U = e.birim || 0.025, SABIT = SABIT_SN, ADIM = ADIM_SN, AYRIL = 1.4;
   const holder = new THREE.Group(); holder.matrixAutoUpdate = false; mind.scene.add(holder);
   const root = new THREE.Group(); root.visible = false; holder.add(root);
+  // hedef = kırpılmış parça (genişliği 1); katmanlar tam fotoğrafa göre çizildi → tam fotoğrafı ona göre büyütüp kaydır
+  const C = e.kirp || { x0: 0, y0: 0, x1: 1, y1: 1 }, cw = C.x1 - C.x0;
+  root.scale.setScalar(1 / cw);
+  root.position.set((0.5 - (C.x0 + cw / 2)) / cw, (((C.y0 + C.y1) / 2) - 0.5) * ASP / cw, 0);
   const mat = src => new THREE.MeshBasicMaterial({ map: tex(src), transparent: true, depthTest: false, depthWrite: false });
   const geo = new THREE.PlaneGeometry(1, ASP);
   // alt referans yok: odanın içinde sadece PNG katmanlar görünür (arkada gerçek duvar, kameradan)
@@ -548,7 +560,9 @@ function duvarKur(a, e, ad) {
     const acik = durum === 'ayril' || durum === 'tamam';
     // açılmadan önce yumuşak takip; açıldıktan sonra takip bırakılır, sahne duvarda kilitli kalır
     // (telefonun yön sensörüyle döndükçe yerinde durur, görüntü kaçsa da kapanmaz)
-    if (acik) { if (poz) dunyada(); } else if (gor) takip(dt, true);
+    // görünürken yumuşak takip (gerçek derinlik: yana kayınca katmanlar ayrışır);
+    // açıldıktan sonra görüntü kaçarsa kapanmaz, yön sensörüyle yerinde tutulur
+    if (gor) takip(dt, true); else if (acik && poz) dunyada();
     holder.matrix.compose(hp, hq, hs); holder.matrixWorldNeedsUpdate = true;
     if (acik) {
       if (durum === 'ayril') {
