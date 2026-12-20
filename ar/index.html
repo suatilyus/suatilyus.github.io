@@ -185,11 +185,12 @@ const ESER = {
   // aklimdaki: ilk denemede hedef bütün odanın fotoğrafıydı (tavan + yer + yan duvar = düz değil, takip bozuluyordu).
   //   hedefler.mind'da yeri durduğu için listede kalıyor ama kullanılmıyor.
   aklimdaki: { tip: 'eski' },
-  // duvar: hedef sadece arka duvar (düz yüzey → sağlam takip). kirp: hedef/duvar.jpg, katmanların çizildiği
-  //   tam fotoğrafın (1086x1448) hangi parçası; katmanlar tam fotoğrafa göre yerleşir.
-  duvar: { tip: 'duvar', oran: 1448 / 1086, klasor: 'katman/aklimdaki/', birim: 0.025,
-    kirp: { x0: 0.10, y0: 0.13, x1: 0.97, y1: 0.60 },
-    pencere: { x0: 0.143, y0: 0.200, x1: 0.426, y1: 0.444 }, katman: [
+  // duvar: hedef = akşam çekilen fotoğraftaki arka duvar (hedef/duvar.jpg, düz yüzey → sağlam takip).
+  //   katmanlar o fotoğrafın 1300x950'lik bir parçasına yerleştirildi; kirp: hedefin bu parçadaki yeri.
+  //   pencere.q: pencere açıklığının 4 köşesi (parçaya göre oran) — gökyüzü ve UFO sadece orada görünür.
+  duvar: { tip: 'duvar', oran: 950 / 1300, klasor: 'katman/duvar/', birim: 0.025,
+    kirp: { x0: 0.0538, y0: 0.0684, x1: 0.95, y1: 0.8684 },
+    pencere: { q: [[0.1146, 0.2112], [0.3768, 0.2079], [0.3679, 0.6221], [0.0983, 0.6163]] }, katman: [
     ['k7', -11, 1], ['k6', -5, 1], ['k9', 2], ['k8', 2.5], ['k5', 1.5], ['k4', 3], ['k3', 7], ['k2', 11], ['k1', 16]] },
 };
 const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa', 'aklimdaki', 'duvar'];   // hedefler.mind holds the drawings in this same order; ar/derle.html appends new ones at the end
@@ -518,10 +519,12 @@ function duvarKur(a, e, ad) {
   const geo = new THREE.PlaneGeometry(1, ASP);
   // alt referans yok: odanın içinde sadece PNG katmanlar görünür (arkada gerçek duvar, kameradan)
   // pencere maskesi: görünmez, stencil'e yazar; pencere katmanları sadece orada çizilir
-  const W = e.pencere, pw = W.x1 - W.x0, ph = W.y1 - W.y0;
-  const maske = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph * ASP), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false,
-    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
-  maske.position.set(W.x0 + pw / 2 - .5, (.5 - (W.y0 + ph / 2)) * ASP, 0); maske.renderOrder = 102; root.add(maske);
+  const W = e.pencere;
+  const Q4 = W.q || [[W.x0, W.y0], [W.x1, W.y0], [W.x1, W.y1], [W.x0, W.y1]];
+  const sekil = new THREE.Shape(Q4.map(([u, v]) => new THREE.Vector2(u - .5, (.5 - v) * ASP)));
+  const maske = new THREE.Mesh(new THREE.ShapeGeometry(sekil), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false,
+    side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+  maske.renderOrder = 102; root.add(maske);
   const kats = e.katman.map(([f, d, pen], i) => {
     const mt = mat(`${e.klasor}${f}.webp${V}`);
     if (pen) Object.assign(mt, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc,
