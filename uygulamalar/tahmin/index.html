@@ -7,7 +7,7 @@
 <meta name="description" content="Aklından bir eşya tut, evet-hayır sorularıyla bulayım.">
 <link rel="icon" href="../../img/icon-192.png">
 <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
-<link rel="stylesheet" href="../../ortak.css?v=2612101000">
+<link rel="stylesheet" href="../../ortak.css?v=2612281000">
 <style>
 :root{--ink:#111}
 *{box-sizing:border-box}
@@ -15,7 +15,7 @@ html,body{margin:0;background:#fff;color:var(--ink)}
 body{font-family:"suat-long","Patrick Hand",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .page{width:min(100%,520px);margin:0 auto;container-type:inline-size;padding:calc(env(safe-area-inset-top) + min(6vw,31px)) min(4vw,21px) min(16vw,83px);display:flex;flex-direction:column;align-items:center}
 .nav{display:flex;align-items:center;justify-content:space-between;width:100%}
-.nav .geri{width:21cqw}.nav .geri img{display:block;width:100%;height:auto}
+.nav .geri{width:100px}.nav .geri img{display:block;width:100%;height:auto}
 .nav .home{width:29cqw}
 img{display:block;max-width:100%;height:auto}
 .baslik{width:74cqw;margin:8cqw auto 3cqw}
@@ -48,13 +48,13 @@ img{display:block;max-width:100%;height:auto}
 .kucuk{font-size:3.8cqw;color:#666;text-align:center;margin:3cqw 0 0;line-height:1.4}
 .kucuk a{color:inherit}
 [hidden]{display:none!important}
-.alt-geri{display:block;width:min(30%,160px);margin:12cqw auto 0}.alt-geri img{display:block;width:100%;height:auto}
+.alt-geri{display:block;width:100px;margin:12cqw auto 0}.alt-geri img{display:block;width:100%;height:auto}
 </style>
 </head>
 <body>
 <main class="page">
   <nav class="nav">
-    <a class="geri" href="../index.html" aria-label="Geri: uygulamalar"><img src="../../img/ui/geri-tabela.png" alt="Geri" width="800" height="536"></a>
+    <a class="geri" href="../../index.html" aria-label="Geri"><img src="../../img/ui/geri-tabela.png" alt="Geri" width="800" height="536"></a>
     <a class="home cz lit" href="../../index.html" aria-label="Ana sayfa"><img class="c" src="../../img/ui/anasayfa-c.png" alt=""><img src="../../img/ui/anasayfa.png" alt="Ana sayfa" width="370" height="105"></a>
   </nav>
 
@@ -96,11 +96,11 @@ img{display:block;max-width:100%;height:auto}
   </div>
   <button class="tekrar" id="tekrar" type="button" hidden><img src="../../img/ui/tahmin-tekrar.png" alt="Tekrar dene" width="575" height="296"></button>
 
-  <a class="alt-geri" href="../index.html" aria-label="Geri"><img src="../../img/ui/geri-tabela.png" alt="Geri" width="800" height="536"></a>
+  <a class="alt-geri" href="../../index.html" aria-label="Geri"><img src="../../img/ui/geri-tabela.png" alt="Geri" width="800" height="536"></a>
 </main>
 
-<script src="../../ortak.js?v=2612101000"></script>
-<script src="veri.js?v=2612101000"></script>
+<script src="../../ortak.js?v=2612281000"></script>
+<script src="veri.js?v=2612281000"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -185,6 +185,12 @@ $('neydiForm').onsubmit=e=>{e.preventDefault();const v=$('neydi').value.trim();i
 };
 goster('bas');
 })();
+</script>
+<script>
+/* GERİ: ana sayfaya. Uygulamalar'dan ya da Merco'nun odasından gelindiyse oraya. */
+{let y='';try{const r=new URL(document.referrer);if(r.origin===location.origin)y=r.pathname}catch(e){}
+const g=/\/uygulamalar\/(index\.html)?$/.test(y)?'../index.html':/\/oda\/(index\.html)?$/.test(y)?'../../oda/':'';
+if(g)document.querySelectorAll('a.geri,a.alt-geri').forEach(a=>a.href=g)}
 </script>
 </body>
 </html>

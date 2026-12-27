@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak.css?v=2612101000">
+<link rel="stylesheet" href="../ortak.css?v=2612281000">
 <style>
 :root{--ink:#111}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -33,7 +33,7 @@ img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none
 /* NOT AL's string reaches over PUAN VER: only the sign itself is tappable */
 #notAl{pointer-events:none}#notAl::after{pointer-events:auto;left:37%}
 #puanVer:hover,#onceki:hover,#sonraki:hover,#notAl:hover{transform:rotate(3deg)}
-.sahne{aspect-ratio:1680/880;touch-action:pan-y;cursor:grab;outline:0}
+.sahne{aspect-ratio:1710/930;touch-action:pan-y;cursor:grab;outline:0}
 .sahne:active{cursor:grabbing}
 .sahne:focus-visible{outline:3px solid #1f96ee;outline-offset:4px;border-radius:12px}
 .sahne img{position:absolute;inset:0;height:100%;visibility:hidden;pointer-events:none}
@@ -86,7 +86,7 @@ dialog[open]{animation:gel .28s cubic-bezier(.3,1.5,.5,1)}
     <button class="b" id="onceki" type="button" style="left:64.000%;top:27.069%;width:13.958%" ><img src="img/onceki.webp" alt="Önceki tasarım" width="335" height="175"></button>
     <button class="b" id="sonraki" type="button" style="left:78.708%;top:27.034%;width:13.917%" ><img src="img/sonraki.webp" alt="Sonraki tasarım" width="334" height="176"></button>
     <div class="surum" id="surum"></div>
-    <div class="sahne" id="sahne" tabindex="0" role="group" aria-label="Karavan: sürükle ya da ok tuşlarıyla döndür" style="left:12.083%;top:40.690%;width:70.000%"></div>
+    <div class="sahne" id="sahne" tabindex="0" role="group" aria-label="Karavan: sürükle ya da ok tuşlarıyla döndür" style="left:10.208%;top:38.793%;width:71.250%"></div>
     <button class="b renk" type="button" data-r="0" aria-label="1. renk kodunu kopyala" style="left:85.208%;top:37.172%;width:5.875%"><img src="img/renk-1.webp" alt="" width="141" height="131"></button><button class="b renk" type="button" data-r="1" aria-label="2. renk kodunu kopyala" style="left:85.208%;top:42.241%;width:5.667%"><img src="img/renk-2.webp" alt="" width="136" height="139"></button><button class="b renk" type="button" data-r="2" aria-label="3. renk kodunu kopyala" style="left:85.292%;top:47.414%;width:5.667%"><img src="img/renk-3.webp" alt="" width="136" height="133"></button><button class="b renk" type="button" data-r="3" aria-label="4. renk kodunu kopyala" style="left:85.333%;top:52.414%;width:5.833%"><img src="img/renk-4.webp" alt="" width="140" height="133"></button><button class="b renk" type="button" data-r="4" aria-label="5. renk kodunu kopyala" style="left:85.333%;top:57.586%;width:5.708%"><img src="img/renk-5.webp" alt="" width="137" height="133"></button><button class="b renk" type="button" data-r="5" aria-label="6. renk kodunu kopyala" style="left:85.167%;top:62.621%;width:5.792%"><img src="img/renk-6.webp" alt="" width="139" height="139"></button>
     <button class="b" id="okSol" type="button" style="left:29.333%;top:73.862%;width:11.000%" ><img src="img/ok-sol.webp" alt="Sola döndür" width="264" height="170"></button>
     <div style="left:43.333%;top:74.069%;width:13.000%;pointer-events:none"><img src="img/dondur.webp" alt="Döndür" width="312" height="180"></div>
@@ -113,8 +113,8 @@ dialog[open]{animation:gel .28s cubic-bezier(.3,1.5,.5,1)}
     <button class="kapat" type="button" id="kapat" aria-label="Kapat">X</button>
   </form>
 </dialog>
-<script src="../ortak.js?v=2612101000"></script>
-<script src="tasarimlar.js?v=1"></script>
+<script src="../ortak.js?v=2612281000"></script>
+<script src="tasarimlar.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=window.TASARIMLAR, TUR=['sag','on','sol','arka'],
@@ -136,7 +136,7 @@ async function don(n,yon){
 }
 function tasarim(i){
   t=i; const d=T[t]; $('surum').textContent=d.ad;
-  $('sahne').innerHTML=TUR.map((k,j)=>`<img src="img/${d.g}-${k}.webp" alt="Karavan ${d.ad}, ${AD[k]}" class="${j===v?'on':''}" draggable="false">`).join('');
+  $('sahne').innerHTML=TUR.map((k,j)=>`<img src="img/${d.g}-${k}.webp?v=2" alt="Karavan ${d.ad}, ${AD[k]}" class="${j===v?'on':''}" draggable="false">`).join('');
   etiket(); puan=+oku('karavan-puan-'+d.ad)||0; boya(); $('puanGonder').hidden=true; notlar();
 }
 $('okSag').onclick=()=>don(v+1,1); $('okSol').onclick=()=>don(v-1,-1);

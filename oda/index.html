@@ -8,13 +8,13 @@
 <meta name="theme-color" content="#ff9400">
 <link rel="icon" href="../img/icon-192.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
-<link rel="stylesheet" href="../ortak.css?v=2612101000">
+<link rel="stylesheet" href="../ortak.css?v=2612281000">
 <style>
 /* Suat'ın çizdiği tasarım (1170 px genişlik) birebir: her parça kendi yerinde, % ile konumlu */
 *{box-sizing:border-box}
 html,body{margin:0;background:#ff9400}
 body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.sahne{position:relative;width:min(100%,600px);margin:0 auto;aspect-ratio:1170/3100;margin-top:env(safe-area-inset-top)}
+.sahne{position:relative;width:min(100%,600px);margin:0 auto;aspect-ratio:1170/3100}
 .sahne>*{position:absolute;display:block}
 .sahne img{display:block;width:100%;height:100%;pointer-events:none}
 button,a.p{padding:0;border:0;background:none;cursor:pointer;font:inherit}
@@ -28,7 +28,6 @@ button,a.p{padding:0;border:0;background:none;cursor:pointer;font:inherit}
 #merhaba .oynat,#merhaba .durdur{position:absolute;inset:0}
 #merhaba.caliyor .resim{animation:zipla .5s infinite alternate}
 @keyframes zipla{to{transform:translateY(-1.2%)}}
-.geri{z-index:2}
 /* sesli not */
 #kayit{border-radius:50%}
 #kayit.kayitta{animation:nabiz .8s infinite;box-shadow:0 0 0 4px #e8242f}
@@ -48,9 +47,9 @@ button,a.p{padding:0;border:0;background:none;cursor:pointer;font:inherit}
 </style>
 </head>
 <body>
+<div class="geri-ust-kutu" style="width:min(100%,600px)"><a class="geri-sabit" href="../index.html" aria-label="Ana sayfa"><img src="../img/ui/geri-tabela.png" alt="Geri" width="800" height="536"></a></div>
 <main class="sahne">
   <img src="img/oda/baslik.webp" alt="Merco'nun Gizli Odası!!!" style="left:0.000%;top:0.000%;width:100.000%;height:17.419%">
-  <a class="geri p" href="../index.html" aria-label="Ana sayfa" style="left:1.538%;top:0.581%;width:14.530%;height:3.677%"><img src="../img/ui/geri-tabela.png" alt=""></a>
 
   <button id="merhaba" class="bas" type="button" aria-label="Merhaba Suat abiii — sesi çal" style="left:0.000%;top:4.226%;width:100.000%;height:13.161%">
     <img class="resim" src="img/oda/merhaba.webp" alt="">
@@ -100,7 +99,7 @@ button,a.p{padding:0;border:0;background:none;cursor:pointer;font:inherit}
 
 <div id="buyuk"><img alt=""></div>
 
-<script src="../ortak.js?v=2612101000"></script>
+<script src="../ortak.js?v=2612281000"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
