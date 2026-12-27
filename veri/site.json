@@ -2,6 +2,13 @@
   "v": 1,
   "butonlar": [
     {
+      "id": "illustrasyon",
+      "ad": "İllüstrasyon",
+      "link": "illustrasyon/",
+      "gorsel": "img/btn-illustrasyon.png",
+      "renk": "img/btn-illustrasyon-c.png"
+    },
+    {
       "id": "uygulamalar",
       "ad": "Uygulamalar",
       "link": "uygulamalar/",
@@ -12,13 +19,6 @@
       "id": "ar",
       "ad": "Canlanan çizimler",
       "link": "ar/"
-    },
-    {
-      "id": "illustrasyon",
-      "ad": "İllüstrasyon",
-      "link": "illustrasyon/",
-      "gorsel": "img/btn-illustrasyon.png",
-      "renk": "img/btn-illustrasyon-c.png"
     },
     {
       "id": "indir",
@@ -125,7 +125,7 @@
       ]
     }
   ],
-  "_v": 1796882651878,
+  "_v": 1798412487379,
   "notKutusu": {
     "form": "https://docs.google.com/forms/d/e/1FAIpQLSccqGv7FUsKM87hh3gOBIRQdyzAYhrW-aOulezxnHgy_oIBqA/formResponse",
     "alan": "entry.494750193",
