@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak.css?v=2612281000">
+<link rel="stylesheet" href="../ortak.css?v=2612281400">
 <style>
 :root{--ink:#111;--mut:#666}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -86,6 +86,17 @@ code{background:#f2f2f2;padding:1px 6px;border-radius:5px;font-size:15px;font-fa
 .kat-h h3{flex:1}
 .kat .rows{border-top-width:2px}
 
+/* karavan */
+.kar4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.kar4 button{font:inherit;color:inherit;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:8px;cursor:pointer;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
+.kar4 button.yok{border-style:dashed;border-color:#c0392b;color:#c0392b;justify-content:center}
+.kar4 canvas,.kar4 img{width:100%;height:clamp(96px,24vw,190px);object-fit:contain}
+.kar4 span{font-family:"suat-skinny","Patrick Hand",sans-serif;font-size:19px}.kar4 small{font-size:14px;color:var(--mut)}
+.kar-ad{display:block;margin-top:16px}.kar-ad input{display:block;width:100%;font:inherit;font-size:18px;border:2.5px solid var(--ink);border-radius:10px;padding:8px 10px;margin-top:4px}
+.kar-renk{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.kar-renk input{appearance:none;-webkit-appearance:none;width:46px;height:46px;padding:0;border:4px solid var(--ink);border-radius:50%;overflow:hidden;background:none;cursor:pointer}
+.kar-renk input::-webkit-color-swatch-wrapper{padding:0}.kar-renk input::-webkit-color-swatch{border:0}
+#karRows .pv{width:150px;height:84px}
 /* form dialog */
 .form{background:#fff;border:3px solid var(--ink);border-radius:20px;outline:2px solid var(--ink);outline-offset:-9px;padding:24px 22px;width:min(92vw,460px);display:flex;flex-direction:column;gap:12px}
 .form h3{margin-bottom:4px}
@@ -160,6 +171,7 @@ code{background:#f2f2f2;padding:1px 6px;border-radius:5px;font-size:15px;font-fa
     <nav class="tabs" id="tabs">
       <button data-t="ana" class="on">ANA SAYFA</button>
       <button data-t="ill">İLLÜSTRASYON</button>
+      <button data-t="kar">KARAVAN</button>
       <button data-t="ind">İNDİR-KULLAN</button>
       <button data-t="not">NOTLAR</button>
       <button data-t="uyg">UYGULAMALAR</button>
@@ -188,6 +200,23 @@ code{background:#f2f2f2;padding:1px 6px;border-radius:5px;font-size:15px;font-fa
         <label><input type="checkbox" data-e="yeni"> YENİ</label>
         <label><input type="checkbox" data-e="yakinda"> YAKINDA! AHA BURADA!</label>
       </div>
+    </section>
+
+    <section class="sec" data-s="kar" hidden>
+      <h2>KARAVAN</h2>
+      <p class="hint">Tasarımını hep kullandığın 4 araç fotoğrafının üstüne giydir, <b>dördünü birden</b> buradan seç. Hangi foto hangi yüz kendisi anlar, karavanı keser, siyah konturunu çeker, plakayı kapatır, renkleri çıkarır.</p>
+      <div class="addbar" style="margin:0 0 16px"><button class="cz lit" id="karAdd"><img class="c" src="../img/ui/ekle-c.png" alt=""><img src="../img/ui/ekle.png" alt="Tasarım ekle" width="211" height="78"></button><span>yeni tasarım (4 fotoğraf)</span></div>
+      <input type="file" id="karIn" accept="image/*" multiple hidden><input type="file" id="karTek" accept="image/*" hidden>
+      <div class="kat" id="karHaz" hidden>
+        <div class="kat-h"><h3 id="karBas"></h3></div>
+        <p class="hint" id="karMsj"></p>
+        <div class="kar4" id="kar4"></div>
+        <label class="kar-ad">Tasarımın adı <span class="hint">(boş bırakabilirsin)</span><input id="karIsim" maxlength="40" placeholder="mesela: Travel never end"></label>
+        <p class="hint" style="margin-top:14px">Renkler (dokun, değiştir)</p><div class="kar-renk" id="karRenk"></div>
+        <div class="addbar" style="justify-content:center"><button class="cz lit" id="karKaydet" type="button" style="width:130px"><img class="c" src="../img/ui/kaydet-c.png" alt=""><img src="../img/ui/kaydet.png" alt="Kaydet" width="226" height="96"></button><button class="cz lit" id="karVaz" type="button" style="width:130px"><img class="c" src="../img/ui/vazgec-c.png" alt=""><img src="../img/ui/vazgec.png" alt="Vazgeç" width="379" height="168"></button></div>
+      </div>
+      <div class="rows" id="karRows"></div>
+      <p class="hint" style="margin-top:10px">En alttaki tasarım karavan sayfasında ilk açılandır. ÖNCEKİ / SONRAKİ bu sırayla gezer.</p>
     </section>
 
     <section class="sec" data-s="ind" hidden>
@@ -262,7 +291,9 @@ code{background:#f2f2f2;padding:1px 6px;border-radius:5px;font-size:15px;font-fa
     <button class="hit l" id="errClose" aria-label="Geri dön"></button><button class="hit r" id="errReload" aria-label="Yenile"></button></div>
 </div>
 
-<script src="../ortak.js?v=2612281000"></script>
+<script src="../ortak.js?v=2612281400"></script>
+<script src="../karavan/tasarimlar.js?v=4"></script>
+<script src="../karavan/kalip/uret.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 {
@@ -286,8 +317,9 @@ async function readJSON(p){const r=await gh('/contents/'+P(p)+'?ref='+BR+'&t='+D
 /* one commit for many files: {path: base64 | null(delete)} */
 let HEAD=null;  /* last commit we made: GitHub's ref read can lag ~1 min, so chained saves use this */
 async function commit(files,msg){
-  const blobs=[];
+  const blobs=[],top=Object.keys(files).length;let s=0;
   for(const [p,b] of Object.entries(files)){
+    s++;if(top>6&&b!==null)busy(true,`Siteye yükleniyor… ${s}/${top}`,.4+.55*s/top);
     if(b===null){blobs.push({path:p,mode:'100644',type:'blob',sha:null});continue;}
     const bl=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b,encoding:'base64'})});
     blobs.push({path:p,mode:'100644',type:'blob',sha:bl.sha});
@@ -348,7 +380,7 @@ const btn=(cls,name,alt,w,h)=>`<button class="${cls} cz lit" type="button"><img 
 const tools=(i,n)=>btn('ed','duzenle','Düzenle',285,101)+btn('rm','sil','Sil',215,99)+(i>0?btn('ar up','ok-yukari','Yukarı',90,99):'')+(i<n-1?btn('ar down','ok-asagi','Aşağı',93,92):'');
 const src=p=>/^https?:/.test(p)?p:'../'+p+(D._v?'?v='+D._v:'');
 /* fresh uploads aren't on the site for ~1 min: fall back to GitHub raw */
-document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||i.dataset.yedek)return;const m=/^(?:\.\.\/)?((?:img|dosyalar)\/[^?]+)/.exec(i.getAttribute('src')||'');if(!m)return;i.dataset.yedek=1;i.src=RAW+m[1]+'?v='+Date.now();},true);
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||i.dataset.yedek)return;const m=/^(?:\.\.\/)?((?:img|dosyalar|karavan\/img)\/[^?]+)/.exec(i.getAttribute('src')||'');if(!m)return;i.dataset.yedek=1;i.src=RAW+m[1]+'?v='+Date.now();},true);
 function move(arr,i,dir){const j=i+dir;if(j<0||j>=arr.length)return false;[arr[i],arr[j]]=[arr[j],arr[i]];return true;}
 function rowAction(e){const r=e.target.closest('[data-i]');if(!r)return null;const i=+r.dataset.i;
   return {i,ed:!!e.target.closest('.ed'),rm:!!e.target.closest('.rm'),up:!!e.target.closest('.up'),down:!!e.target.closest('.down'),r};}
@@ -399,7 +431,7 @@ Object.keys(SEC).forEach(secTazele);
 /* order changes: wait until he stops clicking, then save once */
 let siraT=null,siraMsg='';
 function siraKaydet(msg){siraMsg=msg;clearTimeout(siraT);siraT=setTimeout(async()=>{siraT=null;try{await save(siraMsg);ok('sıra kaydedildi')}catch(e){fail(e)}},1800);}
-function renderAll(){renderBtns();renderIll();renderKat();renderPub();renderKutu();}
+function renderAll(){renderBtns();renderKar();renderIll();renderKat();renderPub();renderKutu();}
 function renderBtns(){
   $('btnRows').innerHTML=D.butonlar.map((b,i,a)=>`<div class="r" data-i="${i}">
     <div class="pv btnpv">${b.gorsel?`<span class="cz lit" style="width:100%">${b.renk?`<img class="c" src="${src(b.renk)}" alt="">`:''}<img src="${src(b.gorsel)}" alt=""></span>`:`<b style="font-family:suat-skinny;font-weight:400;border:3px solid #111;border-radius:8px;padding:4px 8px">${E(b.ad)}</b>`}</div>
@@ -530,6 +562,72 @@ $('illRows').onclick=async e=>{const a=rowAction(e);if(!a)return;const w=D.illus
     if(a.rm){if(!await ask(`"${w.ad}" silinsin mi?`))return;D.illustrasyon.splice(a.i,1);await save('Çizim silindi: '+w.ad,{[w.dosya]:null});ILL_KIRLI.clear();ILL_ESKI=null;renderIll();ok('sildim');}
     else if((a.up||a.down)&&move(D.illustrasyon,a.i,a.up?-1:1)){illKirli('__sira');renderIll();}
   }catch(err){fail(err)}};
+
+/* ---------- karavan ---------- */
+const karL=()=>D.karavan||(D.karavan=JSON.parse(JSON.stringify(window.TASARIMLAR)));
+const karSrc=(d,k)=>`../karavan/img/${d.g}-${k}.${d.uz||'webp'}?v=${d.v||2}`;
+function renderKar(){const L=D.karavan||window.TASARIMLAR;
+  $('karRows').innerHTML=L.length?L.map((d,i,a)=>`<div class="r" data-i="${i}"><div class="pv"><img src="${karSrc(d,'sag')}" alt=""></div>
+    <div class="t"><b>${E(d.ad)}${d.isim?' · '+E(d.isim):''}</b><span>${d.gizli?'<span class="off">gizli</span>':'karavan sayfasında'}${d.ana?' · ana sayfada':''}</span>
+      <div class="etk"><label class="beles${d.ana?' on':''}"><input type="checkbox" data-k="ana"${d.ana?' checked':''}>ANA SAYFADA</label><label class="yakinda${d.gizli?' on':''}"><input type="checkbox" data-k="gizli"${d.gizli?' checked':''}>GİZLE</label></div></div>
+    <div class="tools">${tools(i,a.length)}</div></div>`).join(''):'<p class="hint" style="padding:12px 2px">Henüz tasarım yok.</p>';}
+let KH=null;   // being prepared: {i: index|null, d, yeni:{}, url:{}, hedef}
+const karKod=()=>{let n=0;(D.karavan||window.TASARIMLAR).forEach(d=>{const m=/^V-(\d+)$/.exec(d.ad);if(m)n=Math.max(n,+m[1])});(D.karavanSon>n)&&(n=D.karavanSon);return 'V-'+String(n+1).padStart(2,'0')};
+async function karAc(i){await KALIP.hazir('../karavan/kalip/');
+  KH=i==null?{i:null,d:{ad:karKod(),isim:'',g:'t'+stamp(),uz:'jpg',renkler:null},yeni:{}}:{i,d:JSON.parse(JSON.stringify((D.karavan||window.TASARIMLAR)[i])),yeni:{}};
+  $('karIsim').value=KH.d.isim||'';$('karHaz').hidden=false;karCiz();}
+function karBit(){KH=null;$('karHaz').hidden=true;$('kar4').innerHTML='';}
+function karRenkCiz(){$('karRenk').innerHTML=(KH.d.renkler||[]).map((c,j)=>`<input type="color" value="${c.toLowerCase()}" data-r="${j}" aria-label="${j+1}. renk">`).join('');}
+async function karCiz(){const H=KH;$('karBas').textContent=H.d.ad+(H.i==null?' hazırlanıyor':' düzenleniyor');
+  const eksik=H.i==null?KALIP.SIRA.filter(n=>!H.yeni[n]):[];
+  $('karMsj').textContent=eksik.length?'Eksik: '+eksik.map(n=>KALIP.AD[n]).join(', ')+'. Kutusuna dokunup fotoğrafını seç.':'Bir yüzü değiştirmek istersen kutusuna dokun.';
+  $('kar4').innerHTML=KALIP.SIRA.map(n=>`<button type="button" data-n="${n}" class="${H.i==null&&!H.yeni[n]?'yok':''}">${H.yeni[n]?'':H.i==null?'<small>foto seç</small>':`<img src="${karSrc(H.d,n)}" alt="">`}<span>${KALIP.AD[n]}</span></button>`).join('');
+  for(const n of KALIP.SIRA)if(H.yeni[n]){const c=await KALIP.kes(H.yeni[n],n,.5);if(KH!==H)return;$('kar4').querySelector(`[data-n="${n}"]`).prepend(c);}
+  karRenkCiz();}
+async function karFoto(files,hedef){
+  try{busy(true,'Fotoğraflara bakılıyor…',.3);
+    if(!KH)await karAc(null);const bilinmeyen=[];
+    for(const f of files){const r=await KALIP.tani(f);
+      if(hedef){if(r.fark===999)throw new Error('Bu fotoğraf 4:3 değil. Hep kullandığın araç fotoğrafının kadrajını kırpmadan kullan.');
+        if(r.yuz!==hedef){busy(false);if(!await ask(r.yuz?`Bu foto "${KALIP.AD[r.yuz]}" gibi duruyor. Yine de "${KALIP.AD[hedef]}" olsun mu?`:'Bu kadraj tanıdık değil, kesim kayabilir. Yine de olsun mu?'))return;}
+        KH.yeni[hedef]=r.img;}
+      else if(r.yuz)KH.yeni[r.yuz]=r.img;else bilinmeyen.push(f.name);}
+    if(KH.i==null&&KALIP.SIRA.every(n=>KH.yeni[n]))KH.d.renkler=KALIP.renkler(KH.yeni);
+    else if(!KH.d.renkler)KH.d.renkler=KALIP.renkler(KH.yeni);
+    await karCiz();busy(false);$('karHaz').scrollIntoView({behavior:'smooth',block:'start'});
+    if(bilinmeyen.length)suat.toast(bilinmeyen.length+' foto tanınmadı');
+  }catch(e){if(KH&&KH.i==null&&!Object.keys(KH.yeni).length)karBit();fail(e)}}
+$('karAdd').onclick=()=>{karBit();$('karIn').click()};
+$('karIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)karFoto(fs)};
+$('kar4').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||!KH)return;KH.hedef=b.dataset.n;$('karTek').click()};
+$('karTek').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&KH)karFoto([f],KH.hedef)};
+$('karRenk').addEventListener('input',e=>{if(KH)KH.d.renkler[+e.target.dataset.r]=e.target.value.toUpperCase()});
+$('karVaz').onclick=karBit;
+$('karKaydet').onclick=async()=>{const H=KH;if(!H)return;
+  if(H.i==null&&KALIP.SIRA.some(n=>!H.yeni[n])){suat.toast('4 yüz de lazım moruk');return}
+  const once=JSON.stringify(D);
+  try{H.d.isim=$('karIsim').value.trim();let dosya={};const L=karL(),esk=H.i==null?null:L[H.i];
+    const renkDegisti=esk&&JSON.stringify(esk.renkler)!==JSON.stringify(H.d.renkler);
+    if(Object.keys(H.yeni).length||renkDegisti){busy(true,'Hazırlanıyor…',.05);const eski={};
+      for(const n of KALIP.SIRA)if(!H.yeni[n]){const p=`karavan/img/${H.d.g}-${n}.png?v=${H.d.v||1}`;eski[n]=await KALIP.resim('../'+p).catch(()=>KALIP.resim(RAW+p));}
+      const r=await KALIP.paket(H.d.g,H.yeni,eski,H.d.renkler,(m,p)=>busy(true,m+'…',.05+.33*p));dosya=r.dosyalar;
+      H.d.uz='jpg';H.d.v=Date.now();}
+    if(H.i==null){L.push(H.d);const m=/^V-(\d+)$/.exec(H.d.ad);if(m)D.karavanSon=+m[1];}else L[H.i]=H.d;
+    await save('Karavan: '+H.d.ad+(H.i==null?' eklendi':' düzenlendi'),dosya);karBit();renderKar();ok(H.i==null?'tamamdır, yüklendi':'kaydettim');
+  }catch(e){D=JSON.parse(once);fail(e)}};
+$('karRows').onclick=async e=>{if(e.target.closest('.etk'))return;const a=rowAction(e);if(!a)return;const L=karL(),d=L[a.i];
+  try{
+    if(a.ed){await karAc(a.i);$('karHaz').scrollIntoView({behavior:'smooth',block:'start'});}
+    else if(a.rm){if(L.length===1){suat.toast('son tasarım silinmez, önce yenisini ekle');return}
+      if(!await ask(`"${d.ad}${d.isim?' · '+d.isim:''}" silinsin mi? Görselleri de gider.`))return;karBit();
+      const del={};if(d.uz==='jpg'&&d.g!=='v1'){for(const n of KALIP.SIRA)for(const u of ['.jpg','.png','-buyuk.jpg'])del[`karavan/img/${d.g}-${n}${u}`]=null;del[`karavan/img/${d.g}-4aci.jpg`]=null;del[`karavan/img/${d.g}-ana.png`]=null;}
+      L.splice(a.i,1);await save('Karavan: '+d.ad+' silindi',del);renderKar();ok('sildim');}
+    else if((a.up||a.down)&&move(L,a.i,a.up?-1:1)){karBit();renderKar();siraKaydet('Karavan sırası');}
+  }catch(err){fail(err)}};
+$('karRows').addEventListener('change',async e=>{const k=e.target.dataset.k;if(!k)return;const L=karL(),d=L[+e.target.closest('[data-i]').dataset.i],on=e.target.checked;
+  if(k==='gizli'&&on&&L.filter(x=>!x.gizli).length===1){suat.toast('en az biri görünmeli');renderKar();return}
+  if(k==='ana')L.forEach(x=>delete x.ana);if(on)d[k]=true;else delete d[k];
+  try{await save('Karavan: '+d.ad);renderKar();ok('kaydettim')}catch(err){fail(err)}});
 
 /* ---------- indir-kullan ---------- */
 $('katAdd').onclick=async()=>{const o=await form('YENİ KATEGORİ',[{k:'ad',l:'Kategori adı',ph:'mesela: STL dosyaları'},{k:'not',l:'Kısa açıklama',ph:'3D yazıcı için modeller'}]);

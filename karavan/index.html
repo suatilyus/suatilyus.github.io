@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak.css?v=2612281000">
+<link rel="stylesheet" href="../ortak.css?v=2612281400">
 <style>
 :root{--ink:#111}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -38,7 +38,8 @@ img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none
 .sahne:focus-visible{outline:3px solid #1f96ee;outline-offset:4px;border-radius:12px}
 .sahne img{position:absolute;inset:0;height:100%;visibility:hidden;pointer-events:none}
 .sahne img.on{visibility:visible}
-.surum{left:8.5%;top:37.07%;font-family:"suat-skinny","Patrick Hand",sans-serif;font-size:4.2cqw;line-height:1}
+.renk i{position:absolute;inset:6%;border-radius:50%}.renk img{position:relative}
+.surum{z-index:1;pointer-events:none;max-width:62cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;left:8.5%;top:37.07%;font-family:"suat-skinny","Patrick Hand",sans-serif;font-size:4.2cqw;line-height:1}
 [data-v][aria-pressed=true]{transform:translateY(-1.1cqw) scale(1.1)}
 .y .dolu{position:absolute;inset:0;opacity:0;transform:scale(.3);transition:transform .22s cubic-bezier(.3,1.7,.5,1),opacity .1s}
 .y.v .dolu{opacity:1;transform:none}
@@ -97,7 +98,7 @@ dialog[open]{animation:gel .28s cubic-bezier(.3,1.5,.5,1)}
     <button class="b" id="sonraki" type="button" style="left:78.708%;top:27.034%;width:13.917%" ><img src="img/sonraki.webp" alt="Sonraki tasarım" width="334" height="176"></button>
     <div class="surum" id="surum"></div>
     <div class="sahne" id="sahne" tabindex="0" role="group" aria-label="Karavan: sürükle ya da ok tuşlarıyla döndür" style="left:10.208%;top:38.793%;width:71.250%"></div>
-    <button class="b renk" type="button" data-r="0" aria-label="1. renk kodunu kopyala" style="left:85.208%;top:37.172%;width:5.875%"><img src="img/renk-1.webp" alt="" width="141" height="131"></button><button class="b renk" type="button" data-r="1" aria-label="2. renk kodunu kopyala" style="left:85.208%;top:42.241%;width:5.667%"><img src="img/renk-2.webp" alt="" width="136" height="139"></button><button class="b renk" type="button" data-r="2" aria-label="3. renk kodunu kopyala" style="left:85.292%;top:47.414%;width:5.667%"><img src="img/renk-3.webp" alt="" width="136" height="133"></button><button class="b renk" type="button" data-r="3" aria-label="4. renk kodunu kopyala" style="left:85.333%;top:52.414%;width:5.833%"><img src="img/renk-4.webp" alt="" width="140" height="133"></button><button class="b renk" type="button" data-r="4" aria-label="5. renk kodunu kopyala" style="left:85.333%;top:57.586%;width:5.708%"><img src="img/renk-5.webp" alt="" width="137" height="133"></button><button class="b renk" type="button" data-r="5" aria-label="6. renk kodunu kopyala" style="left:85.167%;top:62.621%;width:5.792%"><img src="img/renk-6.webp" alt="" width="139" height="139"></button>
+    <button class="b renk" type="button" data-r="0" aria-label="1. renk kodunu kopyala" style="left:85.208%;top:37.172%;width:5.875%"><i></i><img src="img/halka-1.webp" alt="" width="141" height="131"></button><button class="b renk" type="button" data-r="1" aria-label="2. renk kodunu kopyala" style="left:85.208%;top:42.241%;width:5.667%"><i></i><img src="img/halka-2.webp" alt="" width="136" height="139"></button><button class="b renk" type="button" data-r="2" aria-label="3. renk kodunu kopyala" style="left:85.292%;top:47.414%;width:5.667%"><i></i><img src="img/halka-3.webp" alt="" width="136" height="133"></button><button class="b renk" type="button" data-r="3" aria-label="4. renk kodunu kopyala" style="left:85.333%;top:52.414%;width:5.833%"><i></i><img src="img/halka-4.webp" alt="" width="140" height="133"></button><button class="b renk" type="button" data-r="4" aria-label="5. renk kodunu kopyala" style="left:85.333%;top:57.586%;width:5.708%"><i></i><img src="img/halka-5.webp" alt="" width="137" height="133"></button><button class="b renk" type="button" data-r="5" aria-label="6. renk kodunu kopyala" style="left:85.167%;top:62.621%;width:5.792%"><i></i><img src="img/halka-6.webp" alt="" width="139" height="139"></button>
     <button class="b" id="okSol" type="button" style="left:29.333%;top:73.862%;width:11.000%" ><img src="img/ok-sol.webp" alt="Sola döndür" width="264" height="170"></button>
     <div style="left:43.333%;top:74.069%;width:13.000%;pointer-events:none"><img src="img/dondur.webp" alt="Döndür" width="312" height="180"></div>
     <button class="b" id="okSag" type="button" style="left:58.667%;top:73.862%;width:10.667%" ><img src="img/ok-sag.webp" alt="Sağa döndür" width="256" height="170"></button>
@@ -136,13 +137,14 @@ dialog[open]{animation:gel .28s cubic-bezier(.3,1.5,.5,1)}
     <button class="b ok" id="bakSag" type="button"><img src="img/ok-sag.webp" alt="Sağa döndür" width="256" height="170"></button>
   </div>
 </dialog>
-<script src="../ortak.js?v=2612281000"></script>
-<script src="tasarimlar.js?v=2"></script>
+<script src="../ortak.js?v=2612281400"></script>
+<script src="tasarimlar.js?v=4"></script>
 <script>
 {
-const $=i=>document.getElementById(i), T=window.TASARIMLAR, TUR=['sag','on','sol','arka'],
+const $=i=>document.getElementById(i), TUR=['sag','on','sol','arka'],
   AD={sag:'sağ taraf',on:'ön',sol:'sol taraf',arka:'arka'}, az=matchMedia('(prefers-reduced-motion:reduce)');
-let t=T.length-1, v=0, donuyor=false, puan=0, KUTU=null, NOT=[];
+/* designs come from the control panel (site.json); tasarimlar.js is the starting list */
+let T=window.TASARIMLAR, t=0, v=0, donuyor=false, puan=0, KUTU=null, NOT=[];
 const oku=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, yaz=(k,x)=>{try{localStorage.setItem(k,x)}catch(e){}};
 const im=i=>$('sahne').children[i];
 
@@ -158,9 +160,10 @@ async function don(n,yon){
   donuyor=false;
 }
 function tasarim(i){
-  t=i; const d=T[t]; $('surum').textContent=d.ad;
-  $('sahne').innerHTML=TUR.map((k,j)=>`<img src="img/${d.g}-${k}.webp?v=2" alt="Karavan ${d.ad}, ${AD[k]}" class="${j===v?'on':''}" draggable="false">`).join('');
-  $('dortAci').href=`img/${d.g}-4aci.jpg`; $('dortAci').download=`suatilyus-karavan-${d.ad}.jpg`;
+  t=i; const d=T[t]; $('surum').textContent=d.ad+(d.isim?' · '+d.isim:'');
+  const V=d.v?'?v='+d.v:'?v=2'; document.querySelectorAll('.renk').forEach((b,j)=>b.firstElementChild.style.background=d.renkler[j]);
+  $('sahne').innerHTML=TUR.map((k,j)=>`<img src="img/${d.g}-${k}.${d.uz||'webp'}${V}" alt="Karavan ${d.ad}, ${AD[k]}" class="${j===v?'on':''}" draggable="false">`).join('');
+  $('dortAci').href=`img/${d.g}-4aci.jpg${V}`; $('dortAci').download=`suatilyus-karavan-${d.ad}.jpg`;
   etiket(); puan=+oku('karavan-puan-'+d.ad)||0; boya(); $('puanGonder').hidden=true; notlar();
 }
 $('okSag').onclick=()=>don(v+1,1); $('okSol').onclick=()=>don(v-1,-1);
@@ -178,7 +181,7 @@ document.querySelectorAll('.renk').forEach(b=>b.onclick=async()=>{const r=T[t].r
 
 /* big view */
 const A=$('bakAlan'), I=$('bakImg'); let z=1, tx=0, ty=0; const P=new Map(); let uz=0, son=0, tik=null;
-const dosya=()=>`img/${T[t].g}-${TUR[v]}-buyuk.jpg`, pngYol=()=>`img/${T[t].g}-${TUR[v]}.png`;   // JPG on screen, transparent PNG to download/share
+const dosya=()=>`img/${T[t].g}-${TUR[v]}-buyuk.jpg${T[t].v?'?v='+T[t].v:''}`, pngYol=()=>`img/${T[t].g}-${TUR[v]}.png${T[t].v?'?v='+T[t].v:''}`;   // JPG on screen, transparent PNG to download/share
 let pngP=null; const pngAl=()=>{const y=pngYol();if(!pngP||pngP.y!==y){pngP=fetch(y).then(r=>{if(!r.ok)throw 0;return r.blob()});pngP.y=y;pngP.catch(()=>{pngP=null})}return pngP};
 function yer(yumusak){
   const w=A.clientWidth,h=A.clientHeight; z=Math.min(6,Math.max(1,z));
@@ -248,8 +251,8 @@ function notlar(){
   $('notlar').hidden=!Y.length; const R=['kirmizi','mavi','yesil','pembe','mor','siyah'];
   $('ntl').innerHTML=Y.map((n,i)=>`<div class="nt" style="background-image:url(../img/ui/not-kart-${R[i%6]}.png);transform:rotate(${((i*37)%7-3)*.6}deg)"><div tabindex="0">${suat.esc(n.metin)}<small>${suat.esc(n.tarih||'')}</small></div></div>`).join('');
 }
-tasarim(t);
-suat.veri().then(d=>{KUTU=d.notKutusu||null;NOT=(d.notlar||[]).filter(n=>n&&n.metin);notlar()});
+suat.veri().then(d=>{const L=(d.karavan||T).filter(x=>!x.gizli);if(L.length)T=L;
+  const ist=new URLSearchParams(location.search).get('t'),i=T.findIndex(x=>x.ad===ist);t=i<0?T.length-1:i;tasarim(t);KUTU=d.notKutusu||null;NOT=(d.notlar||[]).filter(n=>n&&n.metin);notlar()});
 }
 </script>
 </body>
