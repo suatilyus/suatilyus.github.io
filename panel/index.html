@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ortak.css?v=2612281400">
+<link rel="stylesheet" href="../ortak.css?v=2612280215">
 <style>
 :root{--ink:#111;--mut:#666}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -291,7 +291,7 @@ code{background:#f2f2f2;padding:1px 6px;border-radius:5px;font-size:15px;font-fa
     <button class="hit l" id="errClose" aria-label="Geri dön"></button><button class="hit r" id="errReload" aria-label="Yenile"></button></div>
 </div>
 
-<script src="../ortak.js?v=2612281400"></script>
+<script src="../ortak.js?v=2612280215"></script>
 <script src="../karavan/tasarimlar.js?v=4"></script>
 <script src="../karavan/kalip/uret.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -510,6 +510,7 @@ async function load(){
     $('who').textContent='Hoşgeldin moruk. Yaptığın değişiklik 1–2 dakika içinde sitede görünür.';
     $('pwInfo').textContent=BOX?'Şifren kayıtlı. Değiştirmek istersen yenisini yaz.':'Henüz şifren yok! Bir şifre belirle, başka cihazlarda sadece onunla girersin. En az 10 karakter.';
     let t='ana';try{t=sessionStorage.getItem('suat-tab')||(BOX?'ana':'ayar')}catch(_){}
+    if(location.hash==='#kar'){t='kar';history.replaceState(null,'',location.pathname);}   /* EKLE on the karavan page */
     document.querySelector(`#tabs [data-t="${t}"]`).click();
     busy(false);
   }catch(e){
