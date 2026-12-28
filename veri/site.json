@@ -125,7 +125,7 @@
       ]
     }
   ],
-  "_v": 1798412487379,
+  "_v": 1798416027853,
   "notKutusu": {
     "form": "https://docs.google.com/forms/d/e/1FAIpQLSccqGv7FUsKM87hh3gOBIRQdyzAYhrW-aOulezxnHgy_oIBqA/formResponse",
     "alan": "entry.494750193",
@@ -280,5 +280,52 @@
     "17.11.2026 06:21:00",
     "17.11.2026 06:21:43"
   ],
-  "_ar": 1
+  "_ar": 1,
+  "karavan": [
+    {
+      "ad": "V-01",
+      "isim": "",
+      "g": "v1",
+      "renkler": [
+        "#E4C99C",
+        "#E8712A",
+        "#F2A01E",
+        "#F08AA0",
+        "#8A9A2E",
+        "#1F6E93"
+      ],
+      "ana": true
+    },
+    {
+      "ad": "V-02",
+      "isim": "Travel never end",
+      "g": "v2",
+      "uz": "jpg",
+      "v": 1798411268669,
+      "renkler": [
+        "#DDCBAD",
+        "#D5A068",
+        "#E19F0F",
+        "#01BD32",
+        "#61A197",
+        "#CF2731"
+      ]
+    },
+    {
+      "ad": "V-03",
+      "isim": "yarık",
+      "g": "tmy6ih2wd",
+      "uz": "jpg",
+      "renkler": [
+        "#E78901",
+        "#DBC49B",
+        "#5D7C2D",
+        "#02C134",
+        "#177B9A",
+        "#E41B3D"
+      ],
+      "v": 1798416052008
+    }
+  ],
+  "karavanSon": 3
 }
