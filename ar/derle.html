@@ -87,6 +87,7 @@ $('git').onclick = async () => {
       ana.data.push(...c.data);
     }
     files['ar/hedefler.mind'] = ana.exportData();
+    for (const p of Object.keys(files)) files[p + '.gz'] = await new Response(new Blob([files[p]]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();   // the AR page loads these
     files['ar/hedefler-surum.txt'] = new TextEncoder().encode(String(Date.now()) + '\n');
     if (!TOKEN) {   // no key on this device: hand the files over instead
       Object.entries(files).forEach(([p, buf]) => indir(buf, p.split('/').pop()));
