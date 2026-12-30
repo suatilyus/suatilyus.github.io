@@ -41,10 +41,6 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 .basla{font-family:"suat-skinny",sans-serif;font-size:9vw;max-width:100%;line-height:1;border:4px solid #111;border-radius:99px;padding:12px 34px;background:#e93e5e;color:#fff;box-shadow:4px 4px 0 #111;cursor:pointer}
 .basla:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
 .hedefler{display:flex;gap:10px;justify-content:center}
-.basla-btn{background:none;border:0;padding:0;margin:8px 0 0;cursor:pointer;width:46vw;max-width:230px;flex-shrink:0;-webkit-touch-callout:none;touch-action:manipulation}
-.basla-btn img{display:block;width:100%;height:auto}
-.basla-btn:active{transform:scale(.95)}
-.basla-btn:disabled{opacity:.45}
 @keyframes nabiz{0%,55%,100%{transform:scale(1)}70%{transform:scale(1.06)}85%{transform:scale(.98)}}
 .ar-talimat{width:68vw;max-width:340px;height:auto}
 .ar-serit{width:84vw;max-width:420px;height:auto;margin-top:4px}
@@ -53,13 +49,15 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 #bekle{z-index:20}
 #bekle img{width:86vw;max-width:440px;height:auto;animation:salla 2.2s ease-in-out infinite;transform-origin:30% 70%}
 @keyframes salla{50%{transform:translateY(-8px) rotate(-2deg)}}
-@media (prefers-reduced-motion:reduce){.basla-btn,#bekle img{animation:none}}
-.hedefler{flex-wrap:wrap;gap:8px;margin-top:4px}
-.hedefler .hd{position:relative;width:calc((100vw - 82px)/3);max-width:96px;aspect-ratio:3/4.4;border:3px solid #111;border-radius:10px;overflow:hidden;background:#fff}
-.hedefler .sec{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){#bekle img{animation:none}}
+.hedefler{flex-wrap:wrap;gap:16px 10px;margin:6px 0 10px;width:100%;max-width:440px}
+.hedefler .hd{width:calc((100% - 20px)/3);max-width:136px}
+.hedefler .sec{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%;padding:0;border:0;background:none;color:#111;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;transition:transform .12s}
 .hedefler .sec:active{transform:scale(.95)}
+.hedefler .cer{display:block;aspect-ratio:3/4.2;border:3px solid #111;border-radius:10px;overflow:hidden;background:#fff}
 .hedefler img{width:100%;height:100%;object-fit:cover;display:block}
-.hedefler .buyut{position:absolute;right:4px;bottom:4px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #111;color:#111;font-size:15px;line-height:24px;text-align:center;text-decoration:none}
+.hedefler .etk{display:block;font-family:"suat-skinny",sans-serif;font-size:min(4.3vw,19px);line-height:1;letter-spacing:0;white-space:nowrap;text-align:center;padding:8px 0 7px;border:3px solid #111;border-radius:99px;background:#e93e5e;color:#fff;box-shadow:2px 3px 0 #111}
+.hedefler .sec:focus-visible .etk{outline:3px solid #1b8fe0;outline-offset:3px}
 .sec-yazi{font-family:"suat-skinny",sans-serif;font-size:min(6vw,26px);margin:10px 0 0;line-height:1.1}
 .kucuk{font-size:3.8vw!important;color:#666}
 .geri{font-family:"suat-skinny",sans-serif;color:#111;font-size:5vw;text-decoration:underline}
@@ -87,7 +85,7 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 <script>
 /* eski kopya koruması (ortak.js'deki gibi): tarayıcı bu sayfanın eski halini tuttuysa bir kere yenile.
    SURUM her güncellemede surum.txt ile aynı değere çekilir. */
-window.SURUM = '2612300800';
+window.SURUM = '2612300830';
 fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
   t = t.trim(); if (!t || t === window.SURUM) return;
   let son = 0; try { son = +sessionStorage.getItem('suat-yenile') || 0; } catch (e) {}
@@ -117,18 +115,17 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
   <a class="ana-btn" href="../" aria-label="Ana sayfaya dön"><img src="../img/ui/anasayfa-tabela.png" alt="Ana sayfa" width="874" height="294"></a>
   <img class="ar-banner" src="../img/ui/ar-banner.png" alt="suatilyus iftiharla sunar moruk" width="1100" height="238">
   <img class="ar-yazi" src="../img/ui/ar-yazi.png" alt="Bazı basılı işleri canlandırır…" width="1000" height="224">
-  <button class="basla-btn" id="basla" type="button" aria-label="Başla: kamerayı aç"><img src="../img/ui/ar-basla.png" alt="BAŞLA" width="886" height="889"></button>
-  <img class="ar-talimat" src="../img/ui/ar-talimat.png" alt="Kameraya izin ver, bekle. Çizim elinde yoksa başka telefondan aç…" width="1080" height="333">
-  <p class="sec-yazi">hangisini canlandıralım? seç, sadece o yüklensin</p>
+  <p class="sec-yazi">elinde hangisi var? seç, kamera açılsın</p>
   <div class="hedefler">
-    <div class="hd" data-ad="pixel"><button class="sec" type="button" aria-label="Çizim 1: canlandır"><img loading="lazy" src="hedef/k-pixel.webp" alt="Çizim 1"></button><a class="buyut" href="hedef/pixel.jpg" target="_blank" rel="noopener" aria-label="Çizim 1: görseli büyük aç">⤢</a></div>
-    <div class="hd" data-ad="gece"><button class="sec" type="button" aria-label="Çizim 2: canlandır"><img loading="lazy" src="hedef/k-gece.webp" alt="Çizim 2"></button><a class="buyut" href="hedef/gece.jpg" target="_blank" rel="noopener" aria-label="Çizim 2: görseli büyük aç">⤢</a></div>
-    <div class="hd" data-ad="naber"><button class="sec" type="button" aria-label="Çizim 3: N'aber Moruk: canlandır"><img loading="lazy" src="hedef/k-naber.webp" alt="Çizim 3: N'aber Moruk"></button><a class="buyut" href="hedef/naber.jpg" target="_blank" rel="noopener" aria-label="Çizim 3: N'aber Moruk: görseli büyük aç">⤢</a></div>
-    <div class="hd" data-ad="uyku"><button class="sec" type="button" aria-label="Çizim 4: canlandır"><img loading="lazy" src="hedef/k-uyku.webp" alt="Çizim 4"></button><a class="buyut" href="hedef/uyku.jpg" target="_blank" rel="noopener" aria-label="Çizim 4: görseli büyük aç">⤢</a></div>
-    <div class="hd" data-ad="iskelet"><button class="sec" type="button" aria-label="Çizim 5: İskelet: canlandır"><img loading="lazy" src="hedef/k-iskelet.webp" alt="Çizim 5: İskelet"></button><a class="buyut" href="hedef/iskelet.jpg" target="_blank" rel="noopener" aria-label="Çizim 5: İskelet: görseli büyük aç">⤢</a></div>
-    <div class="hd" data-ad="pafkuf"><button class="sec" type="button" aria-label="Çizim 6: Power Pafkuf: canlandır"><img loading="lazy" src="hedef/k-pafkuf.webp" alt="Çizim 6: Power Pafkuf"></button><a class="buyut" href="hedef/pafkuf-kart.jpg" target="_blank" rel="noopener" aria-label="Çizim 6: Power Pafkuf: görseli büyük aç">⤢</a></div>
-    <div class="hd" data-ad="kupa"><button class="sec" type="button" aria-label="Çizim 7: Kupa Papazı (iskambil kartı): canlandır"><img loading="lazy" src="hedef/k-kupa.webp" alt="Çizim 7: Kupa Papazı (iskambil kartı)"></button><a class="buyut" href="hedef/kupa.jpg" target="_blank" rel="noopener" aria-label="Çizim 7: Kupa Papazı (iskambil kartı): görseli büyük aç">⤢</a></div>
+    <div class="hd" data-ad="pixel"><button class="sec" type="button" aria-label="Çizim 1: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-pixel.webp" alt="Çizim 1"></span><span class="etk">bende bu var</span></button></div>
+    <div class="hd" data-ad="gece"><button class="sec" type="button" aria-label="Çizim 2: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-gece.webp" alt="Çizim 2"></span><span class="etk">bende bu var</span></button></div>
+    <div class="hd" data-ad="naber"><button class="sec" type="button" aria-label="Çizim 3: N'aber Moruk: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-naber.webp" alt="Çizim 3: N'aber Moruk"></span><span class="etk">bende bu var</span></button></div>
+    <div class="hd" data-ad="uyku"><button class="sec" type="button" aria-label="Çizim 4: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-uyku.webp" alt="Çizim 4"></span><span class="etk">bende bu var</span></button></div>
+    <div class="hd" data-ad="iskelet"><button class="sec" type="button" aria-label="Çizim 5: İskelet: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-iskelet.webp" alt="Çizim 5: İskelet"></span><span class="etk">bende bu var</span></button></div>
+    <div class="hd" data-ad="pafkuf"><button class="sec" type="button" aria-label="Çizim 6: Power Pafkuf: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-pafkuf.webp" alt="Çizim 6: Power Pafkuf"></span><span class="etk">bende bu var</span></button></div>
+    <div class="hd" data-ad="kupa"><button class="sec" type="button" aria-label="Çizim 7: Kupa Papazı (iskambil kartı): bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-kupa.webp" alt="Çizim 7: Kupa Papazı (iskambil kartı)"></span><span class="etk">bende bu var</span></button></div>
   </div>
+  <img class="ar-talimat" src="../img/ui/ar-talimat.png" alt="Kameraya izin ver, bekle. Çizim elinde yoksa başka telefondan aç…" width="1080" height="333">
   <img class="ar-serit" src="../img/ui/ar-serit.png" alt="Şimdilik çalışan çizimler bunlar, yakında artacak" width="1311" height="185">
   <p class="uyari" id="izinNot" hidden>safari her seferinde kamera izni sormasın diye: adres çubuğundaki <span class="kor">aA</span> → web sitesi ayarları → kamera → izin ver.</p>
   <a class="geri" href="../">← suatilyus.com'a dön</a>
@@ -152,7 +149,7 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
 <div class="ipucu" id="ipucu" hidden>telefonu çizime tut…</div>
 
 <script>
-/* 1) KAMERA. Motorun inmesini beklemez: BAŞLA'ya basıldığı an izin istenir, görüntü gelir gelmez ekranda görünür. */
+/* 1) KAMERA. Motorun inmesini beklemez: çizim seçildiği an izin istenir, görüntü gelir gelmez ekranda görünür. */
 const $ = id => document.getElementById(id);
 const ipucu = t => { $('ipucu').textContent = t; $('ipucu').classList.toggle('gizli', !t); };
 window.KAM = (() => {
@@ -185,7 +182,7 @@ for (const ad of ['pixel', 'naber', 'pafkuf']) {
 }
 const kilitAc = () => Object.values(VIDEO).forEach(v => { if (v.dataset.acik) return; v.dataset.acik = 1; try { v.play().catch(() => {}); v.pause(); } catch (e) {} });
 
-/* 3) BAŞLA. ad: tek çizim (küçük resimler) ya da null (hepsi) */
+/* 3) SEÇ. ad: elindeki çizim; sadece o yüklenir */
 let motorGeldi, motorGelmedi;
 window.MOTOR = new Promise((r, j) => { motorGeldi = r; motorGelmedi = j; }); MOTOR.catch(() => {});
 let tur = 0, aciliyor = false;            // tur: her BAŞLA'nın numarası; ÇIK'a basılınca eskisi geçersiz olur
@@ -214,7 +211,6 @@ window.BASLA = async ad => {
   clearTimeout(sure); if (no === tur) aciliyor = false;
 };
 window.VAZGEC = () => { tur++; aciliyor = false; };
-$('basla').onclick = () => BASLA(null);
 document.querySelectorAll('.hedefler .sec').forEach(b => b.onclick = () => BASLA(b.parentElement.dataset.ad));
 </script>
 
@@ -253,26 +249,26 @@ const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa'];   /
 
 const URLP = new URLSearchParams(location.search);
 const URL_TEK = TUM.includes(URLP.get('d')) ? URLP.get('d') : null;
-let motorTek = URL_TEK;                  // motor sadece bu çizimle kurulduysa adı; null = hepsi
-let secili = URL_TEK;                    // şu an aranan çizim; null = hepsi
-let LISTE = motorTek ? [motorTek] : TUM;
+let secili = URL_TEK;                    // seçilen çizim; motor sadece onu tanır
 const V = '?v=' + (window.SURUM || '');          // so a new .mind / layer never comes from an old cache
 /* hedefler-surum.txt changes every time ar/derle.html adds a drawing, so a new .mind never comes from an old cache */
 const HS = fetch('hedefler-surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => t.trim()).catch(() => '');
 /* .mind.gz is less than half the size; phones that can't unzip get the plain .mind */
-async function mindAl(ad, signal) {
-  const yol = './' + (ad ? 'hedef-' + ad : 'hedefler') + '.mind', q = V + '-m' + TUM.length + '-' + await HS;
+async function mindAl(ad) {
+  const yol = './hedef-' + ad + '.mind', q = V + '-m' + TUM.length + '-' + await HS;
   if ('DecompressionStream' in window) try {
-    const r = await fetch(yol + '.gz' + q, {signal});
+    const r = await fetch(yol + '.gz' + q);
     if (r.ok) { const b = await r.arrayBuffer(), u = new Uint8Array(b, 0, 2);
       return u[0] === 0x1f && u[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }
-  } catch (e) { if (signal && signal.aborted) throw e; }
-  const r = await fetch(yol + q, {signal});
-  if (!r.ok) { if (ad) return null; throw Object.assign(new Error('hedef ' + r.status), {name: 'Motor'}); }
+  } catch (e) {}
+  const r = await fetch(yol + q);
+  if (!r.ok) throw Object.assign(new Error('hedef ' + r.status), {name: 'Motor'});
   return r.arrayBuffer();
 }
+const hedefler = {};                     // ad → inmiş (ya da inen) hedef dosyası
+function hedefAl(ad) { return hedefler[ad] || (hedefler[ad] = mindAl(ad).catch(e => { delete hedefler[ad]; throw e; })); }
 // start screen: only the drawings this link knows
-document.querySelectorAll('.hedefler .hd').forEach(a => { if (!LISTE.includes(a.dataset.ad)) a.remove(); });
+document.querySelectorAll('.hedefler .hd').forEach(a => { if (URL_TEK && a.dataset.ad !== URL_TEK) a.remove(); });
 
 const tl = new THREE.TextureLoader();
 const tex = src => { const t = tl.load(src); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -306,50 +302,62 @@ const katim = () => katlar.find(k => k.elde()) || katlar.find(k => k.gor()) || n
 
 /* ======================================================================
    HIZLI AÇILIŞ
-   Sayfa açıkken arkada: hedef dosyası iner, tanıma motoru kurulur, ekran kartı ısıtılır (yavaş telefonda en uzun süren iş).
-   Dokununca kalan iş: kamerayı hazır motora bağlamak.
+   Sayfa açıkken arkada: en küçük çizimle tanıma motoru kurulur, ekran kartı ısıtılır (yavaş telefonda en uzun süren iş).
+   Çizim seçilince: sadece onun küçük dosyası motora takılır, kamera bağlanır. Hepsini birden yüklemek her çizim için ayrı ısınma demekti.
    ====================================================================== */
-let motor = null, iptal = null, inen = false, durma = null, sahte = null;
+let motor = null, takili = null, durma = null, sahte = null;   // takili: motorun şu an tanıdığı çizim
 const kare = () => new Promise(r => requestAnimationFrame(() => r()));
 async function arKur(v) {                    // MindAR's own set-up, without letting it start watching yet
   mind.video = v; const p = mind._startAR(), C = mind.controller;
   C.processVideo = () => {}; await p; delete C.processVideo;
 }
+const hedefle = ad => { takili = ad; mind.anchors.forEach((a, i) => { a.targetIndex = TUM[i] === ad ? 0 : -1; }); };
+const adres = buf => URL.createObjectURL(new Blob([buf]));
 function isit(ad) {
-  motorTek = ad; LISTE = ad ? [ad] : TUM; inen = false; iptal = new AbortController(); const benim = iptal;
   const is = (async () => {
-    let buf = await mindAl(ad, benim.signal);
-    if (!buf) { motorTek = null; LISTE = TUM; buf = await mindAl(null, benim.signal); }   // tek başına derlenmemişse hepsi
-    if (benim.signal.aborted) throw new DOMException('iptal', 'AbortError');
-    inen = true; kur(URL.createObjectURL(new Blob([buf])));
+    const buf = await hedefAl(ad);
+    if (!mind) kur(adres(buf));
     const dik = innerHeight >= innerWidth;
     let o = null; try { o = (localStorage.getItem('suat-ar-olcu') || '').split('x').map(Number); } catch (e) {}   // bu telefonun kamerası geçen sefer hangi ölçüyü verdiyse
     if (!(o && o.length === 3 && o[0] > 99 && o[1] > 99 && o[2] === +dik)) o = dik ? [480, 640] : [640, 480];
     sahte = document.createElement('canvas'); sahte.width = o[0]; sahte.height = o[1];
     Object.defineProperties(sahte, { videoWidth: { value: sahte.width }, videoHeight: { value: sahte.height } });
-    await kare(); await arKur(sahte);
+    await kare(); hedefle(ad); await arKur(sahte);
   })();
-  is.catch(() => {}); return motor = is;
+  is.catch(() => { if (motor === is) motor = null; }); return motor = is;
 }
-/* BAŞLA ya da küçük resim: hazırlanan motor işe yarıyorsa onunla devam, yoksa sadece o çizimi indir */
+/* hazır motora başka bir çizim tak: MindAR'ın _startAR'da yaptığının sadece hedef kısmı */
+function tak(ad, buf) {
+  const C = mind.controller, T = C.tracker;
+  const [[w, h]] = C.addImageTargetsFromBuffer(buf).dimensions;
+  mind.postMatrixs = [new THREE.Matrix4().compose(new THREE.Vector3(w / 2, h / 2, 0), new THREE.Quaternion(), new THREE.Vector3(w, w, w))];
+  hedefle(ad); C.dummyRun(sahte);
+  try { for (const k of ['featurePointsListT', 'imagePixelsListT', 'imagePropertiesListT']) T[k].forEach(t => t.dispose()); } catch (e) {}
+}
+let hazirlik = null;                        // {ad, is}
 function sec(ad) {
-  ad = URL_TEK || ad || null;
-  secili = ad; if (ad) varlikYukle(ad);
-  if (!motor) return isit(ad);
-  if (motorTek === ad || (motorTek === null && inen)) return motor;
-  if (!inen) { iptal.abort(); return isit(ad); }
-  location.href = ad ? `./?d=${ad}&hemen=1` : './?hemen=1'; return new Promise(() => {});
+  secili = ad; varlikYukle(ad);
+  const is = (async () => {
+    const [buf] = await Promise.all([hedefAl(ad), motor || isit(ad)]);
+    if (durma) { await durma; durma = null; }
+    if (secili === ad && takili !== ad) tak(ad, buf);
+  })();
+  is.catch(() => {}); hazirlik = { ad, is }; return is;
 }
 async function baslat(video, ad, gecerli) {
-  await sec(ad).catch(e => { if (inen) throw e; return isit(secili); });    // bağlantı koptuysa bir kere daha
-  if (durma) { await durma; durma = null; }
+  await (hazirlik && hazirlik.ad === ad ? hazirlik.is : sec(ad)).catch(() => sec(ad));    // bağlantı koptuysa bir kere daha
   if (!gecerli()) return;                                                 // bu arada ÇIK'a basıldı
   let C = mind.controller; const w = video.videoWidth, h = video.videoHeight;
   video.className = ''; video.setAttribute('width', w); video.setAttribute('height', h);
   Object.assign(video.style, { position: 'absolute', zIndex: '-2' });
   if (w === C.inputWidth && h === C.inputHeight) { mind.video = video; mind.resize(); }
-  else { try { C.stopProcessVideo(); if (C.worker) C.worker.terminate(); } catch (e) {} await arKur(video); C = mind.controller; if (!gecerli()) { mind.video = sahte; return; } }   // beklenmedik kamera ölçüsü: motoru ona göre kur
-  C.interestedTargetIndex = secili && motorTek === null ? TUM.indexOf(secili) : -1;
+  else {                                                                  // beklenmedik kamera ölçüsü: motoru ona göre kur
+    try { C.stopProcessVideo(); if (C.worker) C.worker.terminate(); } catch (e) {}
+    mind.imageTargetSrc = adres(await hedefAl(ad)); await arKur(video); C = mind.controller;
+    sahte = document.createElement('canvas'); sahte.width = w; sahte.height = h;
+    Object.defineProperties(sahte, { videoWidth: { value: w }, videoHeight: { value: h } });
+    if (!gecerli()) { mind.video = sahte; return; }
+  }
   C.processVideo(video);
   try { localStorage.setItem('suat-ar-kez', '1'); localStorage.setItem('suat-ar-olcu', `${w}x${h}x${innerHeight >= innerWidth ? 1 : 0}`); } catch (e) {}
   $('ses').textContent = seslenen().some(v => !v.muted) ? 'SESİ KAPAT' : 'SESİ AÇ';
@@ -359,11 +367,17 @@ const varlikIs = {};                           // ad → that drawing's loader (
 function varlikYukle(ad) { videoYukle(ad); if (varlikIs[ad]) varlikIs[ad](); }
 
 motorGeldi({ sec, baslat });
-/* arkada hazırlık: sayfa boyandıktan sonra; veri tasarrufu açıksa ancak dokununca */
-if (!(navigator.connection && navigator.connection.saveData))
-  (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (!motor) isit(URL_TEK); }, { timeout: 1200 });
-// ana sayfadaki kısayol: ?hemen=1 → giriş ekranı atlanır, doğrudan kamera izni
-if (URLP.get('hemen')) BASLA(URL_TEK);
+/* arkada hazırlık: sayfa boyandıktan sonra; veri tasarrufu açıksa ancak seçilince */
+const ag = navigator.connection || {};
+if (!ag.saveData)
+  (window.requestIdleCallback || (f => setTimeout(f, 200)))(async () => {
+    if (motor) return;
+    try { await isit(URL_TEK || 'pixel'); } catch (e) { return; }
+    if (URL_TEK || /2g|3g/.test(ag.effectiveType || '')) return;
+    for (const ad of TUM) { if (calisiyor || secili) return; await hedefAl(ad).catch(() => {}); }   // küçük dosyalar sırayla cebe
+  }, { timeout: 1200 });
+// tek çizimlik link (?d=ad&hemen=1): giriş ekranı atlanır, doğrudan kamera izni
+if (URL_TEK && URLP.get('hemen')) BASLA(URL_TEK);
 
 $('cik').onclick = () => {
   VAZGEC(); calisiyor = false; KAM.kapat();
@@ -391,7 +405,7 @@ function kur(MIND) {
   });
   const zayif = !iOS && ((navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4));
   mind.renderer.setPixelRatio(Math.min(zayif ? 1.25 : 2, window.devicePixelRatio || 1));
-  LISTE.forEach((ad, i) => {
+  TUM.forEach((ad, i) => {
     const e = ESER[ad];
     const a = mind.addAnchor(i);
     if (e.tip === 'duvar') { duvarlar.push(duvarKur(a, e, ad)); return; }
