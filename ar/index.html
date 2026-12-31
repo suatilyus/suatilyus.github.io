@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 <script>
 /* eski kopya koruması (ortak.js'deki gibi): tarayıcı bu sayfanın eski halini tuttuysa bir kere yenile.
    SURUM her güncellemede surum.txt ile aynı değere çekilir. */
-window.SURUM = '2612310430';
+window.SURUM = '2612310500';
 fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
   t = t.trim(); if (!t || t === window.SURUM) return;
   let son = 0; try { son = +sessionStorage.getItem('suat-yenile') || 0; } catch (e) {}
@@ -246,8 +246,9 @@ const ESER = {
   //   Suat'ın kâğıt kesik katmanları, arkadan öne: tam kart → figür → yan parçalar + as → yan parçalar (assız, asın önünde) → çerçeve → köşe K'ler
   kupa:  { tip: 'kat', oran: 1400 / 1000, klasor: 'katman/kupa/', ara: 0.065, katman: [
     ['1-kart', 1], ['2-figur', 1], ['3-yanlar-as', 1], ['4-yanlar', 1], ['4-cerceve', 1], ['5-koseler', 1]] },
+  // pencereli kutu: renkler en arkada, siyah ve beyaz çerçevenin ortası delik, bisikletçi pencereden dışarı çıkar
   bmx:   { tip: 'kat', oran: 1, klasor: 'katman/bmx/', ara: 0.09, katman: [
-    ['1-zemin', 1], ['2-siyah', 1], ['3-krem', 1], ['4-renkler', 1], ['5-bisikletci', 1], ['6-imza', 1]] },
+    ['1-zemin', 1], ['2-renkler', 1], ['3-siyah-cerceve', 1], ['4-beyaz-cerceve', 1], ['5-bisikletci', 1], ['6-imza', 1]] },
   kaykay: { tip: 'kat', oran: 1, klasor: 'katman/kaykay/', ara: 0.11, katman: [
     ['1-zemin', 1], ['2-siyah', 1], ['3-renkler', 1], ['4-kaykayci', 1], ['5-imza', 1]] },
 };
@@ -422,24 +423,34 @@ function kur(MIND) {
 }
 
 /* ---------- titreme önleyici ----------
-   The tracker's pose shakes a little every frame, and the Kat Kat layers stand
-   off the paper so the shake gets bigger. Each drawing follows a smoothed copy
-   of its anchor: calm when the phone is still, quick when it really moves. */
+   The tracker's pose shakes every frame, above all the paper's tilt, and the layers stand
+   off the paper so a small tilt error becomes a big shake. Each drawing follows a smoothed copy
+   of its anchor. What tells a shake from a real move: shakes point a different way each frame,
+   so the averaged error (E, A) stays near zero; a real move keeps pulling the same way.
+   Position and turning in the picture plane are measured well → light smoothing; tilt → heavy. */
 const yumusatlar = [];
 function yumusat(a) {
   const g = new THREE.Group(); g.visible = false; mind.scene.add(g);
-  const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
+  const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), D = new THREE.Quaternion();
+  const E = new THREE.Vector3(), A = new THREE.Vector3(), e = new THREE.Vector3(), d = new THREE.Vector3();
+  const sinir = v => Math.min(1, Math.max(0, v)), oran = (dt, hiz) => 1 - Math.exp(-dt * hiz);
   let vardi = false;
   yumusatlar.push(dt => {
     const v = a.group.visible; g.visible = v;
     if (!v) { vardi = false; return; }
     a.group.matrix.decompose(P, Q, S);
-    if (!vardi) { g.position.copy(P); g.quaternion.copy(Q); g.scale.copy(S); vardi = true; return; }
+    if (!vardi) { g.position.copy(P); g.quaternion.copy(Q); g.scale.copy(S); E.set(0, 0, 0); A.set(0, 0, 0); vardi = true; return; }
     const boy = Math.max(1e-6, S.x);
-    const yol = g.position.distanceTo(P) / boy, aci = g.quaternion.angleTo(Q);
-    const hiz = Math.min(1, Math.max(yol / 0.06, aci / 0.12));   // 0 = jitter, 1 = real movement
-    const k = 1 - Math.exp(-dt * (7 + 33 * hiz));
-    g.position.lerp(P, k); g.quaternion.slerp(Q, k); g.scale.lerp(S, k);
+    e.copy(P).sub(g.position);
+    E.lerp(d.copy(e).divideScalar(boy), oran(dt, 10));
+    const kp = oran(dt, 6 + 30 * sinir((E.length() - .006) / .04));
+    g.position.addScaledVector(e, kp); g.scale.lerp(S, kp);
+    D.copy(g.quaternion).conjugate().premultiply(Q); if (D.w < 0) D.set(-D.x, -D.y, -D.z, -D.w);   // what is left to turn, as axis × angle
+    const s = Math.hypot(D.x, D.y, D.z), n = s > 1e-6 ? 2 * Math.atan2(s, D.w) / s : 2;
+    d.set(D.x * n, D.y * n, D.z * n); A.lerp(d, oran(dt, 5.5));
+    const ke = oran(dt, 1.2 + 12 * sinir((Math.hypot(A.x, A.y) - .08) / .25)), kz = oran(dt, 6 + 30 * sinir((Math.abs(A.z) - .01) / .06));
+    d.set(d.x * ke, d.y * ke, d.z * kz);
+    const aci = d.length(); if (aci > 1e-7) g.quaternion.premultiply(D.setFromAxisAngle(d.divideScalar(aci), aci)).normalize();
   });
   return g;
 }
