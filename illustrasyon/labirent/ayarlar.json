@@ -1,0 +1,45 @@
+{
+  "notlar": "Labirent galerinin ayarları. Görseller gorsel/ klasöründe; bir dosyayı aynı isimle kendi çiziminle değiştirmen yeter. Başka isim ya da uzantı kullanırsan buradaki yolu da değiştir. Odalar Müdüriyet'ten (veri/site.json > galeri) gelir; orada oda yoksa aşağıdaki 'varsayilan' düzen kullanılır.",
+  "gorsel": {
+    "karakter": {
+      "dur": "gorsel/karakter-dur.png",
+      "yuru": ["gorsel/karakter-yuru-1.png", "gorsel/karakter-yuru-2.png"],
+      "kareSuresi": 140
+    },
+    "cizimYerTutucu": "gorsel/cizim-yer-tutucu.png",
+    "kapi": "gorsel/kapi.png",
+    "kapiAcik": "gorsel/kapi-acik.png",
+    "kapiGizli": "gorsel/kapi-gizli.png",
+    "arkaPlan": "gorsel/arka-plan.png",
+    "zemin": "gorsel/zemin.png",
+    "okSol": "gorsel/ok-sol.png",
+    "okSag": "gorsel/ok-sag.png",
+    "gir": "gorsel/kapidan-gir.png",
+    "atla": "gorsel/atla.png",
+    "kapat": "gorsel/kapat.png",
+    "panel": "gorsel/panel.png"
+  },
+  "sesler": {
+    "notlar": "Ses dosyalarını ses/ klasörüne koyup yolunu yaz (örn. ses/adim.mp3). Boş olanlar çalmaz.",
+    "adim": "",
+    "kapi": "",
+    "ac": "",
+    "kapa": "",
+    "muzik": ""
+  },
+  "gercekCizimler": false,
+  "hiz": 0.55,
+  "duruncaAcMs": 450,
+  "odaBasinaEnAz": 2,
+  "varsayilan": {
+    "baslangic": "giris",
+    "odalar": [
+      {"id": "giris", "ad": "Giriş holü", "kapilar": [{"hedef": "koridor"}]},
+      {"id": "koridor", "ad": "Uzun koridor", "kapilar": [{"hedef": "kirmizi", "sira": 1}, {"hedef": "mavi"}]},
+      {"id": "kirmizi", "ad": "Kırmızı oda", "kapilar": [{"hedef": "arka"}]},
+      {"id": "mavi", "ad": "Mavi oda", "kapilar": [{"hedef": "arka", "sira": 1}]},
+      {"id": "arka", "ad": "Arka oda", "kapilar": [{"hedef": "gizli", "gizli": true}]},
+      {"id": "gizli", "ad": "Gizli oda", "gizli": true}
+    ]
+  }
+}

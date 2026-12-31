@@ -1,0 +1,69 @@
+/* suatilyus — labirent galeri (İllüstrasyon)
+   Ölçüler sahnenin yüksekliğine bağlı (--h). Görseller gorsel/ klasöründe, ayarlar.json'dan okunur. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body.lab{background:#fff;color:#111;font-family:"suat-long","Patrick Hand",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.lab img{display:block;max-width:100%;height:auto}
+.lab button{appearance:none;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.lab-kutu{height:100dvh;display:flex;flex-direction:column}
+
+/* sahne: oda burada yan yana akar */
+.sahne,.panel{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.sahne{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;--h:400px}
+.dunya{position:absolute;inset:0;will-change:transform}
+.oda{position:absolute;top:0;bottom:0;left:0;background-repeat:repeat-x;background-size:auto 100%;background-position:left top}
+.oda-zemin{position:absolute;left:0;right:0;bottom:0;height:calc(var(--h)*.14);background-repeat:repeat-x;background-size:auto 100%}
+.perde{position:absolute;inset:0;background:#111;opacity:0;pointer-events:none;transition:opacity .22s}
+.perde.kapali{opacity:1}
+
+/* duvardaki çizim (gri kutu ya da gerçek çizim) */
+.cizim{position:absolute;bottom:calc(var(--h)*.34);height:calc(var(--h)*.44);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .25s}
+.cizim img{height:100%;width:auto;max-width:none;border-radius:2px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.cizim .etiket{position:absolute;top:100%;margin-top:6px;font-size:clamp(13px,calc(var(--h)*.045),20px);white-space:nowrap;color:#555}
+.cizim.yakin{transform:translateX(-50%) scale(1.06)}
+.cizim.bos img{opacity:.45}
+
+/* kapılar */
+.kapi{position:absolute;bottom:calc(var(--h)*.12);height:calc(var(--h)*.6);transform:translateX(-50%)}
+.kapi img{height:100%;width:auto;max-width:none}
+.kapi .levha{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;font-size:clamp(12px,calc(var(--h)*.042),18px);white-space:nowrap;background:#fff;border:2px solid #111;border-radius:8px;padding:0 8px}
+.kapi.gizli .levha{display:none}
+
+/* karakter */
+.karakter{position:absolute;bottom:calc(var(--h)*.1);height:calc(var(--h)*.42);transform:translateX(-50%);pointer-events:none;z-index:3}
+.karakter img{height:100%;width:auto;max-width:none;transform-origin:center}
+.karakter.sola img{transform:scaleX(-1)}
+
+/* üst köşeler */
+.lab-geri{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;z-index:5}
+.lab-atla{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:10px;z-index:5;width:clamp(130px,26vw,210px);transition:transform .12s}
+.lab-atla:hover{transform:rotate(-3deg) scale(1.04)}
+.lab-ipucu{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);font-size:15px;color:#888;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.lab-ipucu.git{opacity:0}
+@media (max-width:640px){.lab-ipucu{top:auto;bottom:8px}}
+
+/* alt kontrol paneli (ileride canlı panel) */
+.panel{position:relative;flex:none;height:clamp(104px,19dvh,168px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 10px) max(14px,env(safe-area-inset-left))}
+.panel-zemin{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:fill;pointer-events:none}
+.panel>*:not(.panel-zemin){position:relative}
+.p-ok{width:clamp(60px,15vw,92px);transition:transform .1s;touch-action:none}
+.p-ok:active,.p-ok.bas{transform:scale(.9)}
+.p-orta{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
+.p-oda{font-family:"suat-skinny","Patrick Hand",sans-serif;font-size:clamp(20px,5vw,30px);letter-spacing:.04em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.p-gir{width:clamp(70px,16vw,104px);animation:zipla .9s ease-in-out infinite}
+.panel-canli{position:absolute;inset:0;pointer-events:none}
+@keyframes zipla{50%{transform:translateY(-4px)}}
+
+/* açılan çizim */
+.acik{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);background:rgba(255,255,255,0);transition:background .3s}
+.acik[hidden]{display:none}
+.acik.goster{background:rgba(255,255,255,.96)}
+.acik-kart{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%;transition:transform .2s,opacity .2s}
+.acik-img{transform-origin:0 0;transition:transform .34s cubic-bezier(.2,1.1,.4,1);max-height:68dvh;max-width:min(92vw,720px);width:auto;height:auto;border:3px solid #111;border-radius:14px;background:#cdcdcd}
+.acik-ad{font-family:"suat-skinny","Patrick Hand",sans-serif;font-weight:400;font-size:clamp(22px,6vw,34px);letter-spacing:.03em;text-align:center}
+.acik-not{font-size:17px;color:#666;text-align:center}
+.acik-sira{display:flex;gap:16px;align-items:center}
+.acik-indir{width:110px}
+.acik-kapat{width:130px}
+
+@media (prefers-reduced-motion:reduce){.cizim,.perde,.acik,.acik-kart,.acik-img,.p-gir{transition:none;animation:none}}

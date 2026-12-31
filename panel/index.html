@@ -66,6 +66,16 @@ code{background:#f2f2f2;padding:1px 6px;border-radius:5px;font-size:15px;font-fa
 .kaydetbar span{font-size:16px}.kaydetbar .vz{font-family:suat-skinny,sans-serif;font-size:17px;background:none;border:0;text-decoration:underline;cursor:pointer}
 .kaydetbar .cz{width:120px}
 .etkset{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+/* labirent: çizimin odası + oda listesi */
+.odasec{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-family:suat-skinny,sans-serif;font-size:16px}
+.odasec select,.oda-r select{font:inherit;font-size:16px;border:2px solid #111;border-radius:10px;padding:3px 6px;background:#fff;max-width:100%}
+.oda-r .t{display:flex;flex-direction:column;gap:6px}
+.kapilar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kapilar .kp{display:inline-flex;align-items:center;gap:6px;font-family:suat-skinny,sans-serif;font-size:16px;border:2px solid #111;border-radius:99px;padding:2px 4px 2px 10px;background:#fff}
+.kapilar .kp.g{border-style:dashed;color:#777}
+.kapilar .kp button{border:0;background:#111;color:#fff;border-radius:99px;width:22px;height:22px;font-size:14px;line-height:1;cursor:pointer}
+.oda-r .bayrak{display:flex;gap:12px;flex-wrap:wrap;font-size:15px}
+.oda-r .bayrak label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
 .etkset label{display:flex;align-items:center;gap:10px;font-size:18px;cursor:pointer}
 .etkset input{width:20px;height:20px;accent-color:#111}
 .selbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0 10px}
@@ -200,6 +210,10 @@ code{background:#f2f2f2;padding:1px 6px;border-radius:5px;font-size:15px;font-fa
         <label><input type="checkbox" data-e="yeni"> YENİ</label>
         <label><input type="checkbox" data-e="yakinda"> YAKINDA! AHA BURADA!</label>
       </div>
+      <h2 style="margin-top:30px">LABİRENT ODALARI</h2>
+      <p class="hint">İllüstrasyon sayfasındaki yürünen galerinin odaları. Her odaya kapı ekle, kapılar iki yönlü çalışır. Çizimlerin hangi odada duracağını yukarıdaki listeden seç; "otomatik" olanlar odalara sırayla dağılır. Gizli oda ve gizli kapının levhası olmaz, bilen bulur. Değişiklikler yine altta çıkan <b>KAYDET</b> ile kaydedilir.</p>
+      <div class="rows" id="odaRows"></div>
+      <div class="addbar"><button class="cz lit" id="odaAdd"><img class="c" src="../img/ui/ekle-c.png" alt=""><img src="../img/ui/ekle.png" alt="Oda ekle" width="211" height="78"></button><span>yeni oda</span></div>
     </section>
 
     <section class="sec" data-s="kar" hidden>
@@ -444,17 +458,19 @@ function illKirli(key){if(key)ILL_KIRLI.add(key);illBar();}
 function illBar(){const n=ILL_KIRLI.size;$('illKbar').hidden=!n;$('illKsay').textContent='kaydedilmemiş değişiklik var';
   $('illRows').querySelectorAll('[data-key]').forEach(r=>r.classList.toggle('kirli',ILL_KIRLI.has(r.dataset.key)));}
 function renderIll(){
-  if(!ILL_KIRLI.size)ILL_ESKI=JSON.stringify({i:D.illustrasyon,e:D.etiketler||null});
+  if(!ILL_KIRLI.size)ILL_ESKI=JSON.stringify({i:D.illustrasyon,e:D.etiketler||null,g:D.galeri||null});
   $('illRows').innerHTML=D.illustrasyon.length?D.illustrasyon.map((w,i,a)=>`<div class="r" data-i="${i}" data-key="${E(w.dosya)}">
     <input type="checkbox" class="ck" aria-label="Seç"><div class="pv"><img src="${src(w.dosya)}" alt=""></div>
     <div class="t"><input class="ad" data-f="ad" value="${E(w.ad)}" aria-label="Adı"><input class="nt" data-f="not" value="${E(w.not||'')}" placeholder="altına küçük not (isteğe bağlı)" aria-label="Not">
-      <div class="etk">${ETK.map(([f,c,l])=>`<label class="${c}${w[f]?' on':''}"><input type="checkbox" data-f="${f}"${w[f]?' checked':''}>${l}</label>`).join('')}</div></div>
+      <div class="etk">${ETK.map(([f,c,l])=>`<label class="${c}${w[f]?' on':''}"><input type="checkbox" data-f="${f}"${w[f]?' checked':''}>${l}</label>`).join('')}</div>
+      <label class="odasec">ODA <select data-f="oda" aria-label="Labirentte hangi oda"><option value="">otomatik</option>${odaListe().map(o=>`<option value="${E(o.id)}"${w.oda===o.id?' selected':''}>${E(o.ad)}${o.gizli?' (gizli)':''}</option>`).join('')}</select></label></div>
     <div class="tools">${btn('rm','sil','Sil',215,99)}${i>0?btn('ar up','ok-yukari','Yukarı',90,99):''}${i<a.length-1?btn('ar down','ok-asagi','Aşağı',93,92):''}</div></div>`).join(''):'<p class="hint" style="padding:12px 2px">Henüz çizim yok.</p>';
   const E2=D.etiketler||{};$('etkSet').querySelectorAll('input').forEach(c=>c.checked=E2[c.dataset.e]!==false);
+  renderOdalar();
   illBar();
 }
 $('illRows').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||e.target.type==='checkbox')return;const r=e.target.closest('[data-i]');
-  D.illustrasyon[+r.dataset.i][f]=f==='ad'?e.target.value:e.target.value.trim();illKirli(r.dataset.key);});
+  const w=D.illustrasyon[+r.dataset.i];if(f==='oda'){if(e.target.value)w.oda=e.target.value;else delete w.oda;}else w[f]=f==='ad'?e.target.value:e.target.value.trim();illKirli(r.dataset.key);});
 $('illRows').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f||e.target.type!=='checkbox')return;const r=e.target.closest('[data-i]');
   D.illustrasyon[+r.dataset.i][f]=e.target.checked;e.target.closest('label').classList.toggle('on',e.target.checked);illKirli(r.dataset.key);});
 $('etkSet').addEventListener('change',e=>{const k=e.target.dataset.e;if(!k)return;D.etiketler={beles:true,yeni:true,yakinda:true,...(D.etiketler||{}),[k]:e.target.checked};illKirli('__etiket');});
@@ -462,8 +478,51 @@ $('illKaydet').onclick=async()=>{
   D.illustrasyon.forEach(w=>{w.ad=String(w.ad||'').trim()||sonrakiAd();});
   try{await save('İllüstrasyon düzenlendi ('+ILL_KIRLI.size+')');ILL_KIRLI.clear();ILL_ESKI=null;renderIll();ok('kaydettim');}catch(err){fail(err)}};
 $('illVaz').onclick=async()=>{if(!ILL_ESKI)return;if(!await ask('Kaydetmediğin değişiklikler geri alınsın mı?'))return;
-  const o=JSON.parse(ILL_ESKI);D.illustrasyon=o.i;if(o.e)D.etiketler=o.e;else delete D.etiketler;ILL_KIRLI.clear();ILL_ESKI=null;renderIll();};
+  const o=JSON.parse(ILL_ESKI);D.illustrasyon=o.i;if(o.e)D.etiketler=o.e;else delete D.etiketler;if(o.g)D.galeri=o.g;else delete D.galeri;ILL_KIRLI.clear();ILL_ESKI=null;renderIll();};
 window.addEventListener('beforeunload',e=>{if(ILL_KIRLI.size){e.preventDefault();e.returnValue='';}});
+/* ---------- labirent odaları (veri/site.json > galeri) ----------
+   Oda: {id, ad, gizli?, arka?, kapilar:[{hedef, sira?, gizli?}]}. galeri yoksa illustrasyon/labirent/ayarlar.json'daki varsayılan düzen gösterilir;
+   ilk değişiklikte o düzen site.json'a kopyalanır. */
+let GAL_VARS={baslangic:'giris',odalar:[{id:'giris',ad:'Giriş holü',kapilar:[]}]};
+fetch('../illustrasyon/labirent/ayarlar.json?'+Date.now()).then(r=>r.ok?r.json():null).then(a=>{if(a&&a.varsayilan&&a.varsayilan.odalar){GAL_VARS=a.varsayilan;if(D)renderIll();}}).catch(()=>{});
+const galeri=()=>(D.galeri&&Array.isArray(D.galeri.odalar)&&D.galeri.odalar.length)?D.galeri:GAL_VARS;
+const odaListe=()=>galeri().odalar||[];
+function galeriYaz(){if(galeri()===GAL_VARS)D.galeri=JSON.parse(JSON.stringify(GAL_VARS));return D.galeri;}
+const odaId=ad=>{let b=String(ad||'').toLocaleLowerCase('tr').replace(/[çğıöşü]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'oda',id=b,n=2;
+  while(odaListe().some(o=>o.id===id))id=b+'-'+n++;return id;};
+function renderOdalar(){
+  const L=odaListe(),G=galeri(),ad=id=>{const o=L.find(o=>o.id===id);return o?o.ad:id;};
+  const var_=new Set([G.baslangic||(L[0]&&L[0].id)]);let degisti=true;   // girişten kapı kapı ulaşılabilen odalar
+  while(degisti){degisti=false;L.forEach(o=>(o.kapilar||[]).forEach(k=>{if(var_.has(o.id)!==var_.has(k.hedef)){var_.add(o.id);var_.add(k.hedef);degisti=true;}}));}
+  $('odaRows').innerHTML=L.map((o,i)=>{
+    const gelen=L.filter(x=>x.id!==o.id&&(x.kapilar||[]).some(k=>k.hedef===o.id)&&!(o.kapilar||[]).some(k=>k.hedef===x.id));
+    const n=D.illustrasyon.filter(w=>w.oda===o.id).length;
+    return `<div class="r oda-r" data-o="${i}" data-key="__oda">
+    <div class="pv">${n}<br>çizim</div>
+    <div class="t"><input class="ad" data-of="ad" value="${E(o.ad)}" aria-label="Oda adı">${var_.has(o.id)?'':'<span class="off">bu odaya hiçbir kapıdan gidilmiyor</span>'}
+      <div class="kapilar">${(o.kapilar||[]).map((k,ki)=>`<span class="kp${k.gizli?' g':''}">→ ${E(ad(k.hedef))}${k.gizli?' (gizli kapı)':''}<button type="button" data-kapisil="${ki}" aria-label="Kapıyı kaldır">✕</button></span>`).join('')}
+        ${gelen.map(x=>`<span class="kp g" title="Karşı odadan gelen kapı, burada kendiliğinden açılır">← ${E(x.ad)}</span>`).join('')}
+        <select data-kapiekle aria-label="Kapı ekle"><option value="">+ kapı</option>${L.filter(x=>x.id!==o.id&&!(o.kapilar||[]).some(k=>k.hedef===x.id)).map(x=>`<option value="${E(x.id)}">${E(x.ad)}</option>`).join('')}</select></div>
+      <div class="bayrak"><label><input type="radio" name="odaBas" data-of="bas"${G.baslangic===o.id?' checked':''}> giriş burası</label><label><input type="checkbox" data-of="gizli"${o.gizli?' checked':''}> gizli oda</label></div>
+    </div>
+    <div class="tools">${L.length>1?btn('rm','sil','Odayı sil',215,99):''}</div></div>`;}).join('');
+}
+const odaKirli=()=>{illKirli('__oda');};
+$('odaRows').addEventListener('input',e=>{if(e.target.dataset.of!=='ad')return;const G=galeriYaz(),o=G.odalar[+e.target.closest('[data-o]').dataset.o];o.ad=e.target.value;odaKirli();});
+$('odaRows').addEventListener('change',async e=>{const r=e.target.closest('[data-o]');if(!r)return;const G=galeriYaz(),o=G.odalar[+r.dataset.o],f=e.target.dataset.of;
+  if(f==='bas'){G.baslangic=o.id;odaKirli();return;}
+  if(f==='gizli'){if(e.target.checked)o.gizli=true;else delete o.gizli;odaKirli();renderIll();return;}
+  if(e.target.dataset.kapiekle!=null&&e.target.value){const gz=await ask('Bu kapı gizli olsun mu? (levhası olmaz, bilen bulur)');
+    (o.kapilar||=[]).push(gz?{hedef:e.target.value,gizli:true}:{hedef:e.target.value});odaKirli();renderIll();}});
+$('odaRows').addEventListener('click',async e=>{const r=e.target.closest('[data-o]');if(!r)return;const ks=e.target.closest('[data-kapisil]');
+  if(ks){const G=galeriYaz(),o=G.odalar[+r.dataset.o];o.kapilar.splice(+ks.dataset.kapisil,1);odaKirli();renderIll();return;}
+  if(e.target.closest('.rm')){const G=galeriYaz(),o=G.odalar[+r.dataset.o];if(!await ask(`"${o.ad}" odası silinsin mi? İçindeki çizimler silinmez, odalara dağılır.`))return;
+    G.odalar.splice(+r.dataset.o,1);G.odalar.forEach(x=>x.kapilar=(x.kapilar||[]).filter(k=>k.hedef!==o.id));
+    D.illustrasyon.forEach(w=>{if(w.oda===o.id)delete w.oda;});if(G.baslangic===o.id)G.baslangic=G.odalar[0].id;odaKirli();renderIll();}});
+$('odaAdd').onclick=async()=>{const L=odaListe();
+  const o=await form('YENİ ODA',[{k:'ad',l:'Oda adı',ph:'mesela: Sarı oda'},{k:'kapi',l:'Hangi odadan kapı açılsın?',t:'select',v:L[L.length-1].id,o:L.map(x=>[x.id,x.ad])},{k:'gizli',l:'Gizli oda (kapısının levhası olmaz)',t:'check'}]);
+  if(!o||!String(o.ad||'').trim())return;const G=galeriYaz(),id=odaId(o.ad),yeni={id,ad:String(o.ad).trim(),kapilar:[]};if(o.gizli)yeni.gizli=true;
+  G.odalar.push(yeni);const k=G.odalar.find(x=>x.id===o.kapi);if(k)(k.kapilar||=[]).push(o.gizli?{hedef:id,gizli:true}:{hedef:id});odaKirli();renderIll();};
 function renderKat(){
   $('katList').innerHTML=D.indir.map((k,ki,ka)=>`<div class="kat" data-k="${ki}">
     <div class="kat-h"><h3>${E(k.ad)}${k.gizli?' <span class="off" style="font-size:16px">(gizli)</span>':''}</h3>
