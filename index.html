@@ -161,9 +161,9 @@ suat.veri().then(d=>{
   const yer=b=>{const i=SIRA.indexOf(anahtar(b));return i<0?99:i;};
   const liste=d.butonlar.map((b,i)=>[b,i]).sort((x,y)=>yer(x[0])-yer(y[0])||x[1]-y[1]).map(x=>x[0]);
   document.getElementById('btns').innerHTML=liste.filter(b=>!b.gizli&&!/(^|\/)ar\/?$/.test(b.link||'')).map(b=>{
-    /* the OYUN button: if the panel left its link empty, send it to the game */
+    /* the OYUN button: if the panel left its link empty, send it to the games page */
     const oyun=/oyun|tahmin/i.test(b.ad||'')||/tahmin/.test(b.link||'');
-    if(oyun&&!b.link)b={...b,link:'uygulamalar/tahmin/'};
+    if(oyun&&!b.link)b={...b,link:'oyunlar/'};
     const ext=/^https?:/.test(b.link), href=b.link?suat.url(b.link):'#';
     const attrs=`href="${E(href)}"${ext?' target="_blank" rel="noopener"':''}${b.link?'':' data-soon'}${oyun?' data-oyun':''}`;
     return b.gorsel

@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<a href="../index.html" style="display:block;padding:10px 14px 0;font:16px/1.2 system-ui,sans-serif;color:inherit;text-decoration:none;opacity:.8">← Uygulamalar</a>
+<a href="../../oyunlar/" style="display:block;padding:10px 14px 0;font:16px/1.2 system-ui,sans-serif;color:inherit;text-decoration:none;opacity:.8">← Oyunlar</a>
 <title>Akım avı</title>
 <meta name="claude:search" content="Gotik'ten Post-Empresyonizm'e sanat akımlarını öğrenmek için renkli bir zaman şeridi ve bilgi oyunu. On soruluk turlarda akımı, ressamı ya da eserin adını bulur, yorum sorularını çözer, nokta nokta açılan ünlü tabloları tanırsın; yanlışlar sonunda yeniden sorulur. Her akımın ressamları, eserleri ve anekdotları, düzeltme kartları, sonra bakılacaklar listesi ve Toulouse-Lautrec'e ayrılmış bir Sevdiklerim bölümü var.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -138,25 +138,18 @@ section.view{padding-block:18px 48px}
   <div class="top">
     <div>
       <h1>Akım <span>avı</span></h1>
-      <p class="sub">Gotik'ten Post-Empresyonizm'e, suatilyus'un sanat tarihi defteri. Bir akıma dokun, oku, sonra oyunda kendini dene.</p>
+      <p class="sub">Gotik'ten Post-Empresyonizm'e sanat akımları oyunu. Her tur on soru: akımı, ressamı ya da eseri bul.</p>
     </div>
-    <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" data-v="zaman" aria-selected="true">Zaman şeridi</button>
-      <button class="tab" role="tab" data-v="oyun" aria-selected="false">Oyun</button>
-      <button class="tab" role="tab" data-v="sevdik" aria-selected="false">Sevdiklerim</button>
-      <button class="tab" role="tab" data-v="kart" aria-selected="false">Karıştırdıklarım</button>
-      <button class="tab" role="tab" data-v="sonra" aria-selected="false">Sonra bakılacak</button>
-    </nav>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="view" id="v-zaman">
+  <section class="view" id="v-zaman" hidden>
     <div class="strip" id="strip"></div>
     <div class="detail" id="detail"></div>
   </section>
 
-  <section class="view" id="v-oyun" hidden>
+  <section class="view" id="v-oyun">
     <div class="game" id="game"></div>
   </section>
 
