@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kim Kuratör Olmak İster</title>
+<meta name="claude:search" content="Kim Milyoner Olmak İster tarzında, tamamen piksel temalı bir sanat tarihi yarışması. Ünlü tablolar ve ressam otoportreleri 8 pikselden 256 piksele kadar adım adım netleşir; piksel harcayarak ipucu alır, dört şıktan tabloyu, ressamı ya da akımı bulursun. Tablonun yarısı, şıkların yarısı, dönemin sanat simsarını arama ve ziyaretçilere sorma jokerleri, 15 basamaklı puan merdiveni, kendi tablo fotoğraflarını ekleme ve sonunda küratör unvanlı bir tebrik penceresi var.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--p:#17264f;--ink:#fff6dc;--k:#0c0a10;--t:#0b4f57;--tl:#19b8b5;--td:#06313a;--y:#ffc91f;--yl:#fff3d6;--o:#ff6a13;--pk:#ff3e8a;--hi:#f4c531;--n:#101a45;--nl:#33488f;--nd:#060b22;--mute:var(--mute);--fr:#b8782a;--frd:#7a4410}
+:root[data-tema=gece]{--p:#0c0a10;--k:#000;--n:#1e1424;--nl:#4a2a58;--nd:#060308;--mute:#b8a8c4;--t:#3a0f2a;--tl:#ff3e8a;--td:#1a0410}
+:root[data-tema=gameboy]{--p:#0f380f;--ink:#e0f8d0;--k:#081808;--t:#306230;--tl:#8bac0f;--td:#0f380f;--y:#9bbc0f;--yl:#e0f8d0;--o:#8bac0f;--pk:#c4cf6a;--hi:#9bbc0f;--n:#1e4a1e;--nl:#4a7a2a;--nd:#081808;--mute:#a8c890;--fr:#306230;--frd:#081808}
+:root[data-tema=ronesans]{--p:#3a1410;--ink:#fbecd2;--k:#1a0806;--t:#5a2a10;--tl:#c8963e;--td:#2a0c06;--y:#e8b84a;--yl:#fff0c8;--o:#b8461e;--pk:#e07a4a;--hi:#e8b84a;--n:#4a1c14;--nl:#8a4a2a;--nd:#1a0806;--mute:#d8b898;--fr:#c8963e;--frd:#5a3010}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--p);background-image:linear-gradient(#ffffff08 2px,transparent 2px),linear-gradient(90deg,#ffffff06 2px,transparent 2px);background-size:16px 16px;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,button,.px-t{font-family:"Pixelify Sans",Figtree,sans-serif}
+canvas{image-rendering:pixelated;display:block}
+button{color:inherit;background:none;border:0;padding:0;font-size:16px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.px{--c:var(--t);--l:var(--tl);--d:var(--td);background:var(--c);color:var(--yl);box-shadow:inset 4px 4px 0 var(--l),inset -4px -4px 0 var(--d);clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+.px:active:not(:disabled){box-shadow:inset -4px -4px 0 var(--l),inset 4px 4px 0 var(--d)}
+.px:disabled{opacity:.35;cursor:default}
+.y{--c:var(--y);--l:var(--yl);--d:var(--o);color:var(--k)}
+.o{--c:var(--o);--l:#ffb070;--d:#a83a00;color:var(--k)}
+.pk{--c:var(--pk);--l:#ffb3d0;--d:#a81550;color:var(--k)}
+.nv{--c:var(--n);--l:var(--nl);--d:var(--nd);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a href="../index.html" style="display:block;padding:10px 14px 0;font:16px/1.2 system-ui,sans-serif;color:inherit;text-decoration:none;opacity:.8">← Uygulamalar</a>
+<style>
+.wrap{max-width:480px;margin:0 auto;padding:12px 14px 28px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;gap:8px}
+h1{margin:0;font-size:24px;line-height:1;font-weight:700;flex:1}
+h1 span{display:block;color:var(--y)}
+header button{min-height:44px;padding:0 12px;font-size:15px}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hud div{position:relative;padding:6px 10px;background:var(--k);box-shadow:inset 0 0 0 3px var(--n)}
+.hud small{display:block;color:var(--mute);font-size:13px}
+.hud strong{font:600 20px/1.1 "Pixelify Sans",sans-serif}
+#pxLeft{color:var(--y)}
+.plus{position:absolute;right:8px;top:4px;color:var(--y);font:700 16px "Pixelify Sans";animation:up 1.4s ease-out forwards}
+@keyframes up{from{transform:translateY(8px);opacity:0}30%{opacity:1}to{transform:translateY(-14px);opacity:0}}
+</style>
+<div class="wrap">
+<header><h1>Kim Kuratör<span>Olmak İster</span></h1><button class="px nv" id="setBtn">Ayarlar</button><button class="px nv" id="ladBtn">Merdiven</button></header>
+<div class="hud">
+ <div><small>Soru</small><strong id="qNo">1/15</strong></div>
+ <div><small>Puan</small><strong id="prize">1.000</strong></div>
+ <div id="pxBox"><small>Piksel</small><strong id="pxLeft">100</strong></div>
+</div>
+
+<style>
+.stage{display:flex;justify-content:center;padding:4px 0}
+.frame{position:relative;padding:10px;background:var(--fr);box-shadow:inset 0 0 0 3px var(--y),inset 0 0 0 6px var(--o),inset 0 0 0 10px var(--frd),0 8px 0 var(--k)}
+#cv{width:100%;height:100%;background:#0c0a10}
+.tag{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;background:var(--k);color:var(--y);font:500 14px "Pixelify Sans";box-shadow:inset 0 0 0 2px var(--y)}
+.bar{display:flex;gap:2px;justify-content:center;margin-top:16px}
+.bar i{width:22px;height:8px;background:var(--n)}
+.bar i.on{background:var(--y)}
+.q{text-align:center;font:600 21px/1.15 "Pixelify Sans",sans-serif;margin:4px 0 0}
+</style>
+<div class="stage"><div class="frame" id="frame"><canvas id="cv" role="img" aria-label="Pikselli ipucu tablosu"></canvas><span class="tag" id="tag">Detay %10 · 8 px</span></div></div>
+<div class="bar" id="bar"></div>
+<p class="q" id="question">Bu hangi tablo?</p>
+
+<style>
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{position:relative;min-height:64px;padding:10px 10px 10px 34px;text-align:left;line-height:1.2;font-family:Figtree,sans-serif;font-weight:600;font-size:15px}
+.opt b{position:absolute;left:12px;top:10px;color:var(--y);font-family:"Pixelify Sans"}
+.opt em{display:block;font-style:normal;font-weight:400;color:#bfe9e6;font-size:13px}
+.opt.pick{--c:#a87800;--l:var(--y);--d:#5a3a00}
+.opt.ok{--c:#1f8a5a;--l:#7af0b0;--d:#0a4a2a}
+.opt.no{--c:#b02040;--l:var(--pk);--d:#5a0a1a}
+.opt.gone{visibility:hidden}
+.tools{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.tools button{min-height:50px;font-size:16px}
+.jok{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.jok button{min-height:56px;font-size:13px;line-height:1.05;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.jok canvas{width:22px;height:22px}
+.rule{margin:0;color:var(--mute);font-size:13px;text-align:center}
+</style>
+<div class="opts" id="opts"></div>
+<div class="tools"><button class="px y" id="hint">İpucu: +%10 detay · −5 px</button><button class="px nv" id="pass">Bilmiyorum −20</button></div>
+<div class="jok">
+ <button class="px pk" id="jT"><canvas data-i="frame" width="7" height="7"></canvas>Tablo ½</button>
+ <button class="px pk" id="jS"><canvas data-i="half" width="7" height="7"></canvas>Şık ½</button>
+ <button class="px pk" id="jP"><canvas data-i="phone" width="7" height="7"></canvas>Simsar</button>
+ <button class="px pk" id="jA"><canvas data-i="crowd" width="7" height="7"></canvas>Ziyaretçi</button>
+ <button class="px o" id="quit"><canvas data-i="door" width="7" height="7"></canvas>Çekil</button>
+</div>
+<p class="rule">100 pikselle başlarsın, her doğru cevap +10 px (az detayla bilirsen +5 bonus). Bilmiyorum: cevabı öğrenir, aynı basamakta yeni soruya geçersin.</p>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:#06091acc;display:none;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:hidden}
+.ov.on{display:flex}
+.card{position:relative;z-index:2;width:min(100%,440px);max-height:92vh;overflow:auto;background:var(--p);padding:18px;box-shadow:inset 0 0 0 4px var(--y),inset 0 0 0 8px var(--k);animation:in .35s steps(4)}
+@keyframes in{from{transform:scale(.8);opacity:0}}
+.card h2{font-size:28px;line-height:1.05;margin:0 0 4px;color:var(--y)}
+.sub{color:var(--mute);margin:0 0 10px}
+.mini{display:flex;justify-content:center;margin:8px 0 12px}
+.mini canvas{max-width:220px;max-height:260px;width:auto;height:auto;box-shadow:0 0 0 4px var(--y),0 0 0 8px var(--frd)}
+.up{display:block;text-align:center;margin:-2px 0 8px}.up label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;cursor:pointer;font-family:'Pixelify Sans'}.up input{position:absolute;opacity:0;width:1px;height:1px}.up small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:4px 0 12px}.seg button{min-height:46px;font-size:15px;padding:0 4px}.seg [aria-pressed=true]{--c:var(--y);--l:var(--yl);--d:var(--o);color:var(--k)}
+.card h3.s{font-size:17px;margin:14px 0 2px;color:var(--tl)}
+.sw{display:flex;gap:2px;justify-content:center;margin-bottom:3px}.sw i{width:8px;height:8px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:15px}
+.facts dt{color:var(--tl);font-family:"Pixelify Sans"}
+.facts dd{margin:0}
+.box{background:var(--k);padding:10px 12px;margin:8px 0;box-shadow:inset 4px 0 0 var(--pk)}
+.box.h{box-shadow:inset 4px 0 0 var(--y)}
+.box strong{font-family:"Pixelify Sans";color:var(--y);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row>*{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;padding:0 12px;text-decoration:none;font-family:"Pixelify Sans";font-size:17px}
+.lad{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:3px}
+.lad li{display:flex;justify-content:space-between;padding:5px 12px;font-family:"Pixelify Sans"}
+.lad li.safe{color:var(--y)}
+.lad li.cur{background:var(--o);color:var(--k)}
+.lad li.done{color:var(--nl)}
+.call{display:flex;gap:12px;align-items:center}
+.call canvas{width:64px;height:64px;flex:none;box-shadow:0 0 0 3px var(--tl)}
+.typed{min-height:5em}
+.aud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;height:170px;margin:10px 0}
+.aud div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-family:"Pixelify Sans"}
+.aud i{display:block;width:100%;background:repeating-linear-gradient(var(--tl) 0 8px,var(--t) 8px 10px);transition:height .8s steps(10)}
+.end{text-align:center}
+.big{font:700 46px/1 "Pixelify Sans",sans-serif;color:var(--y);margin:8px 0 0}
+.rank{display:inline-block;margin:6px 0;padding:4px 12px;background:var(--pk);color:var(--k);font-family:"Pixelify Sans"}
+.msg{font-size:17px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.stats div{background:var(--k);padding:8px}
+.stats b{display:block;font:600 22px "Pixelify Sans"}
+.stats small{color:var(--mute);font-size:13px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px;margin-top:8px;text-align:center}
+.gal canvas{width:100%;height:auto;box-shadow:0 0 0 3px var(--fr)}
+.gal p{margin:4px 0 0;font-size:13px;line-height:1.2;color:var(--mute)}
+.gal .miss canvas{filter:grayscale(1) brightness(.6)}
+.conf{position:absolute;top:-24px;z-index:1;animation:fall steps(24) forwards}
+@keyframes fall{to{transform:translateY(110vh) translateX(var(--dx))}}
+.form{display:grid;gap:8px}
+.form label{display:grid;gap:3px;font-size:14px;color:var(--mute)}
+.form input,.form select,.form textarea{font:16px Figtree,sans-serif;color:var(--ink);background:var(--k);border:0;box-shadow:inset 0 0 0 2px #33488f;padding:10px;min-height:44px}
+.form textarea{min-height:64px}
+.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;margin-top:10px}
+.mine div{text-align:center;font-size:13px}
+.mine canvas,.mine img{width:100%;height:110px;object-fit:contain;image-rendering:pixelated;background:var(--k)}
+.mine button{margin-top:4px;min-height:36px;width:100%;font-size:13px}
+</style>
+<div class="ov" id="ov"><div class="card" id="card"></div></div>
+
+<script>
+{
+const flower=(x,y,s,petal,core)=>[['e',x,y,6*s,6*s,petal],['e',x-2*s,y-2*s,3*s,3*s,'#f7cf55'],['e',x,y,3*s,3*s,core]];
+const pad=(x,y,s,fl)=>[['e',x,y,9*s,3.6*s,'#4f8f45'],['e',x-1,y-.6,6*s,2.2*s,'#6fae5a'],...(fl?[['e',x+1,y-1.6,2.4*s,1.6*s,fl],['e',x+1,y-2.4,1.2*s,1*s,'#fff6f0']]:[])];
+const P=[
+{t:"Yıldızlı Gece",a:"Vincent van Gogh",y:1889,d:1,
+f:"Saint-Rémy'deki akıl hastanesinde, odasının penceresinden gördüğü manzarayı resmetti ama köyü hayal gücüyle ekledi. Hayatı boyunca kesin olarak bilinen tek bir tablo satabildi: Kırmızı Bağ.",
+s:[['r',0,0,100,133,['L',0,0,0,133,'#16295f','#2d55a0','#1e3566']],
+['l','M0 46 C20 32 42 58 62 42 S92 34 100 44','#8fb6e0cc',5],['l','M0 64 C22 52 40 74 62 60 S88 56 100 64','#5d86c8',4],
+['l','M40 40 C48 24 72 28 68 44 C64 58 44 54 50 42','#bcd4f0',3],['l','M10 28 C24 18 30 34 22 38','#9fc0e8',2],
+...[[14,20],[34,14],[58,20],[72,48],[26,46],[88,52]].flatMap(([x,y])=>[['e',x,y,6,6,'#d8e4a066'],['e',x,y,3.2,3.2,'#f7e27a']]),
+['e',84,18,12,12,'#f2d23c66'],['e',84,18,7,7,'#f7e25a'],['e',86,16,4,4,'#f9ecaa'],
+['p','M0 90 C20 80 42 86 62 82 S90 78 100 84 L100 133 L0 133Z','#1d3360'],['p','M30 133 C40 118 70 112 100 116 L100 133Z','#16284d'],
+...[[44,100],[54,104],[66,98],[76,104],[86,100],[60,110]].flatMap(([x,y])=>[['r',x,y,8,6,'#33528a'],['r',x+3,y+2,2,2,'#f2d23c']]),
+['p','M64 100 L66 80 L68 100Z','#2a3f66'],
+['p','M10 133 C5 112 13 92 11 72 C10 56 15 42 18 26 C21 42 25 58 23 78 C27 98 31 116 29 133Z','#122015'],
+['l','M17 32 C19 50 16 70 20 90 C22 108 18 122 20 133','#2f4a2a',2]]},
+{t:"Mona Lisa",a:"Leonardo da Vinci",y:1503,d:1,
+f:"1911'de Louvre'dan çalındı: Vincenzo Peruggia bir dolapta saklanıp sabah tabloyu önlüğünün altında çıkardı. Soruşturmada Picasso bile sorgulandı; tablo iki yıl sonra Floransa'da bulundu.",
+s:[['r',0,0,100,133,['L',0,0,0,133,'#7d8c6a','#8f8e64','#4a4632']],
+['p','M0 34 C10 40 18 30 28 40 L30 58 L0 64Z','#8aa093'],['p','M72 44 C82 34 90 40 100 34 L100 66 L70 60Z','#90a598'],['e',14,48,10,3,'#b8c4a8'],['e',88,52,9,3,'#b8c4a8'],
+['p','M14 133 C18 100 28 78 50 73 C72 78 82 100 86 133Z','#2a2216'],['p','M34 90 C40 84 60 84 66 90 L64 98 C56 94 44 94 36 98Z','#3a2e1c'],
+['e',50,80,11,6,'#c9a06a'],['e',58,112,13,6,'#d1a76e',-.15],['e',42,116,10,5,'#c39a64',-.2],
+['e',50,44,18,23,'#24190f'],['e',50,44,11.5,15,'#d9b77a'],['e',50,37,7,6,'#e8c994aa'],['e',50,62,5,5,'#c9a06a'],
+['e',45.5,42,2.2,1.1,'#4a3420'],['e',54.5,42,2.2,1.1,'#4a3420'],['l','M45.5 52 Q50 54 54.5 52','#8a5a3a',.9],['l','M50 44 L49 49','#b8945e',.8]]},
+{t:"İnci Küpeli Kız",a:"Johannes Vermeer",y:1665,d:1,
+f:"Bu bir portre değil, 'tronie': hayali bir kafa çalışması. Ünlü 'inci' de muhtemelen gerçek inci değil; cilalı kalay ya da cam olabilir ve askısı bile çizilmemiş.",
+s:[['r',0,0,100,133,'#120f0b'],
+['p','M20 133 C22 108 34 92 50 90 C66 92 76 108 78 133Z','#b88a3a'],['p','M30 133 C34 116 40 104 48 100 L46 133Z','#8a6428'],['e',54,93,13,4,'#ece6d6'],
+['p','M42 52 C48 44 64 46 66 60 C68 74 62 86 52 88 C44 87 40 76 42 66Z','#e8c9a0'],['e',46,70,5,13,'#b89a74aa'],['e',60,58,5,4,'#f4dcb8'],
+['p','M34 50 C33 34 50 25 63 34 C67 40 65 48 58 50 C50 46 42 48 40 60Z','#2f5ea8'],['p','M40 38 C46 32 56 32 60 38','#1f3f7a'],
+['e',44,29,9,6,'#e3b04a'],['p','M35 44 C29 58 31 72 35 84 C40 72 40 58 42 50Z','#d9a640'],
+['e',58.5,60,2.2,1.4,'#2a2018'],['e',59,60,.6,.6,'#ffffff'],['e',59,75,2.8,1.6,'#c0504a'],
+['e',46,81,2.8,3.2,'#cfcdc4'],['e',45.4,80,1,1,'#ffffff']]},
+{t:"Çığlık",a:"Edvard Munch",y:1893,d:1,
+f:"Bir versiyonun köşesinde kurşun kalemle 'Ancak bir deli tarafından yapılmış olabilir' yazıyor. Uzun süre bir ziyaretçinin şakası sanıldı; 2021'de yazının Munch'un kendi el yazısı olduğu kanıtlandı.",
+s:[['r',0,0,100,133,['L',0,0,0,70,'#d9542a','#f0a13a','#e2622b']],
+['l','M0 18 C25 8 50 28 75 16 S100 20 100 20','#f4c04a',5],['l','M0 36 C30 26 50 46 100 32','#c9402a',4],['l','M0 50 C30 42 60 56 100 46','#f3b84a',3],
+['p','M34 52 C52 58 70 48 100 54 L100 104 C80 92 60 98 36 82Z','#2a3f6e'],['l','M44 62 C60 66 76 58 96 64','#4a6a9a',2],
+['p','M58 74 C74 66 90 72 100 68 L100 112 L72 104Z','#3f5a3a'],
+['p','M0 133 L0 100 L66 48 L74 50 L30 133Z','#8a5a2e'],['l','M0 96 L67 47','#c07a3a',2.2],['l','M10 133 L70 52','#6a4220',1],
+['e',22,66,1.8,4.5,'#2b2b2b'],['e',27,63,1.8,4.5,'#2b2b2b'],
+['p','M38 133 C40 118 44 108 48 100 C52 108 58 120 61 133Z','#231b1b'],
+['p','M42 88 C42 76 56 76 56 88 C56 98 50 103 49 103 C48 103 42 98 42 88Z','#d8c79a'],
+['e',40,92,2.2,6,'#d8c79a'],['e',58,92,2.2,6,'#d8c79a'],['e',46,86,1.5,2.2,'#2a2a2a'],['e',52,86,1.5,2.2,'#2a2a2a'],['e',49,94,1.6,2.8,'#2a2a2a']]},
+{t:"Ayçiçekleri",a:"Vincent van Gogh",y:1888,d:1,
+f:"Arles'daki Sarı Ev'de, gelecek olan arkadaşı Gauguin'in odasını süslemek için yaptı. İkili sonra öyle kavga etti ki ünlü kulak olayı bu birlikteliğin sonunda yaşandı.",
+s:[['r',0,0,100,133,['L',0,0,0,100,'#efd77a','#e4c45a']],['r',0,100,100,33,'#d9982e'],['r',0,99,100,2,'#b8782a'],
+['l','M42 92 C40 70 38 56 40 40 M50 92 L56 34 M54 92 C60 76 66 64 68 52 M46 92 C40 82 32 72 30 58','#6a8a3a',1.6],
+['p','M32 98 C27 112 32 127 50 128 C68 127 73 112 68 98Z','#d4a040'],['r',31,104,38,3,'#b8822a'],['e',50,98,19,3,'#c08a30'],
+...flower(40,40,1,'#f0b52a','#7a5020'),...flower(58,32,1.05,'#e8a82a','#6a4418'),...flower(28,58,.95,'#f3c03a','#8a5a22'),...flower(50,56,1.1,'#e9a52a','#7a4a1a'),
+...flower(70,50,1,'#f0b52a','#6a4a1a'),...flower(38,76,.9,'#e8b030','#7a5020'),...flower(62,72,1,'#d99a28','#5a3a14'),...flower(78,68,.85,'#f0c040','#7a5020'),
+...flower(48,20,.8,'#f3c444','#8a6024'),...flower(24,86,.8,'#c8902a','#6a4a1a')]},
+{t:"Kanagawa'da Büyük Dalga",a:"Katsushika Hokusai",y:1831,d:2,
+f:"Hokusai bunu 70 yaşlarındayken yaptı. Hayatı boyunca otuzdan fazla takma ad kullandığı ve doksandan fazla kez taşındığı anlatılır.",
+s:[['r',0,0,100,133,['L',0,0,0,133,'#e8dcc0','#d8c8a4']],['e',76,26,22,8,'#c9c0b0aa'],
+['p','M50 133 C55 110 70 96 84 98 C92 100 96 108 100 112 L100 133Z','#2a5c92'],['l','M60 112 C70 102 82 100 92 106','#f1ede0',1.6],
+['p','M58 98 L66 85 L74 98Z','#4a6a8c'],['p','M63.4 89.2 L66 85 L68.6 89.2 L67 88 L66 89.5 L65 88Z','#f5f2ea'],
+['p','M0 133 L0 80 C5 55 20 34 40 29 C55 27 63 40 57 48 C51 42 44 46 48 53 C40 62 30 82 34 133Z','#1f4f86'],
+['l','M6 70 C14 50 26 38 42 34','#6a9ac8',2.2],['l','M12 90 C18 70 28 58 40 52','#5a88b8',2],
+...[[40,29],[46,27.5],[52,30],[56,35],[57.5,41],[54,44],[50,47],[36,32],[30,36]].map(([x,y])=>['e',x,y,2.4,2.4,'#f1ede0']),
+['e',48,96,11,2.6,'#c9b38a',-.5],['e',70,120,12,3,'#c9b38a',-.3],['e',20,114,9,2.4,'#c9b38a',.4]]},
+{t:"Öpücük",a:"Gustav Klimt",y:1908,d:1,
+f:"Altın varak tutkusu boşuna değil: babası bir altın oymacısıydı. Tablo daha bitmeden Avusturya devleti tarafından satın alındı.",
+s:[['r',0,0,100,133,['G',50,60,80,'#a8893a','#7a6226']],
+['p','M0 133 L0 108 C30 100 70 104 100 110 L100 133Z','#6f9a42'],...[[10,116],[22,122],[70,118],[84,124],[40,126],[92,114]].map(([x,y])=>['e',x,y,1.8,1.8,'#e86a7a']),
+['p','M30 122 C25 90 32 50 46 25 C56 17 67 23 69 36 C73 60 71 96 67 122Z','#d4a83a'],
+['p','M32 120 C28 90 34 54 46 30 L52 34 C46 60 44 92 48 120Z','#c09028'],
+...[[38,40],[44,58],[36,74],[48,90],[40,104],[50,46]].map(([x,y],i)=>['r',x,y,4,8,i%2?'#f0ead8':'#1a1a1a']),
+...[[58,90,'#c94f5a'],[62,98,'#5aa06a'],[56,104,'#6a5ab0'],[61,80,'#c94f5a'],[64,108,'#e8a040'],[57,72,'#5aa06a']].map(([x,y,c])=>['e',x,y,3,3,c]),
+['e',50,26,8,8,'#2a2012'],['e',50,20,8,4,'#5a7a2a'],['e',59,40,5,7,'#e9c8a8',.5],['e',61,32,6,4,'#3a2412'],
+['e',66,52,2.6,4,'#e9c8a8'],['e',52,119,4,2,'#e9c8a8']]},
+{t:"Su Zambakları",a:"Claude Monet",y:1916,d:2,
+f:"Monet havuzu kendisi yaptırdı, bunun için bir dereyi saptırınca köylüler suyu zehirleyecek diye şikâyet etti. İleri yaşta katarakt yüzünden renkleri daha kırmızımsı görmeye başladı.",
+s:[['r',0,0,100,133,['L',0,0,0,133,'#8ab0c4','#5a9490','#3a6e78']],
+['e',70,24,22,10,'#c0b8e07a'],['e',30,70,20,8,'#9a8cc46a'],['e',60,108,26,8,'#e9d58a55'],['l','M10 40 L30 40 M60 56 L88 56 M20 96 L44 96','#c8dce844',2],
+...pad(26,36,1,'#e8a7b5'),...pad(68,54,1.1,'#f2c4cc'),...pad(40,86,1.2,'#e88aa0'),...pad(80,98,.9,null),...pad(18,116,1.1,'#f4e4e8'),...pad(58,124,1,'#e8a7b5'),...pad(50,16,.8,null),...pad(84,30,.7,'#f2c4cc')]},
+{t:"Kompozisyon II (Kırmızı, Mavi, Sarı)",a:"Piet Mondrian",y:1930,d:2,
+f:"Yeşilden nefret ettiği söylenir: bir restoranda pencereden ağaçları görmemek için yer değiştirmek istediği anlatılır.",
+s:[['r',0,0,100,133,'#f2efe6'],['r',30,0,70,86,'#d0281f'],['r',0,100,27,33,'#1e3c94'],['r',92,119,8,14,'#f0c419'],
+['r',27,0,3.2,133,'#111'],['r',0,86,100,3.2,'#111'],['r',0,30,27,3.2,'#111'],['r',0,98,27,2.6,'#111'],['r',89.5,89,2.6,44,'#111'],['r',89.5,117,10.5,2.6,'#111']]},
+{t:"Başak Toplayanlar",a:"Jean-François Millet",y:1857,d:3,
+f:"1857 Salonu'nda zenginleri rahatsız etti: yere eğilmiş üç yoksul kadını anıtsal boyutta göstermek, eleştirmenlerce tehlikeli bir isyan çağrısı gibi okundu.",
+s:[['r',0,0,100,62,['L',0,0,0,62,'#e8e2cc','#dccf9e']],['r',0,58,100,75,['L',0,58,0,133,'#d0b26a','#a8803a']],
+['e',78,58,9,5,'#c9a060'],['e',90,59,6,4,'#c9a060'],['e',60,60,4,3,'#b89050'],['r',66,56,8,3,'#8a7040'],
+['p','M8 116 C8 100 18 90 32 88 C38 92 36 104 34 116Z','#2f4a7a'],['e',30,88,4,3,'#b8322c'],['p','M14 116 L16 128 L30 128 L32 116Z','#5a4a3a'],['l','M20 104 L22 124','#d8c08a',1.2],
+['p','M40 120 C40 102 52 92 64 92 C68 98 66 110 62 120Z','#8a4a3a'],['e',62,92,4,3,'#c8b890'],['p','M44 120 L46 130 L60 130 L62 120Z','#4a5a6a'],
+['p','M76 120 C74 104 76 92 80 86 C84 90 86 104 86 120Z','#6a6a54'],['e',80,83,3.2,3,'#c8b890'],['l','M78 100 L70 110','#d8c08a',1.2]]},
+{t:"Venüs'ün Doğuşu",a:"Sandro Botticelli",y:1485,d:2,
+f:"Efsaneye göre Botticelli, Venüs'ün modeli sayılan Simonetta Vespucci'nin ayakucuna gömülmek istedi; ikisi de aynı Floransa kilisesinde yatıyor.",
+s:[['r',0,0,100,80,['L',0,0,0,80,'#c4d6cc','#a3c0b2']],['r',0,78,100,55,'#6f9a90'],
+...[[10,90],[30,98],[70,92],[86,104],[20,112],[80,124]].map(([x,y])=>['l',`M${x-5} ${y} L${x} ${y-2} L${x+5} ${y}`,'#e8f0ec',.8]),
+['p','M28 122 C32 104 68 104 72 122Z','#e8d9b0'],...[34,42,50,58,66].map(x=>['l',`M50 122 L${x} 108`,'#c8b88a',.7]),
+['p','M6 40 C14 28 30 30 36 44 C32 56 18 60 8 54Z','#6e9a8a'],['e',30,36,4,4,'#e8c8b0'],['e',18,32,3.5,3.5,'#e8c8b0'],
+...[[40,28],[46,40],[36,54],[42,20]].map(([x,y])=>['e',x,y,1.6,1.6,'#f0c0c8']),
+['p','M44 118 C42 100 44 84 46 70 C44 60 48 52 52 52 C56 54 58 62 56 70 C58 86 58 104 56 118Z','#efd8c0'],
+['e',52,46,5,6,'#efd8c0'],['p','M47 42 C43 58 41 80 46 100 C51 92 49 64 51 44Z','#c8963e'],['p','M54 42 C58 46 60 56 58 64 L55 56Z','#c8963e'],
+['p','M76 120 C72 96 74 70 80 60 C88 62 92 90 94 120Z','#f0e8d8'],['e',82,56,3.5,4,'#efd8c0'],
+['p','M60 72 C66 64 76 68 76 86 C68 88 62 84 60 72Z','#d9909a']]},
+{t:"Sis Denizi Üzerindeki Gezgin",a:"Caspar David Friedrich",y:1818,d:2,
+f:"Friedrich doğada sadece eskiz yapar, tabloyu atölyesinde kurardı. Arkadaşı Kersting'in onu resmettiği tabloda atölyesi neredeyse bomboş: ilham dağılmasın diye.",
+s:[['r',0,0,100,133,['L',0,0,0,90,'#b8c6d0','#e8e4dc','#d8dce0']],
+['p','M0 66 L18 54 L32 62 L48 48 L62 60 L80 52 L100 64 L100 80 L0 82Z','#a4b0b8'],
+['e',30,88,44,10,'#e4e8ea'],['e',82,80,30,8,'#d4dadd'],['e',14,100,20,6,'#ccd4d8'],['p','M66 96 L74 86 L84 96Z','#8a9aa2'],
+['p','M14 133 L24 108 L40 99 L62 102 L84 133Z','#2a2622'],['p','M60 133 L70 116 L90 120 L100 133Z','#1e1a18'],
+['p','M44 104 C43 90 45 80 50 76 C55 80 57 90 56 104Z','#1a2a24'],['l','M46 104 L45 112 M54 104 L55 112','#1a2a24',2],
+['e',50,72,3.2,3.6,'#3a2a1e'],['l','M56 92 L61 104','#3a2a1e',.8]]},
+{t:"Gece Devriyesi",a:"Rembrandt",y:1642,d:3,
+f:"Aslında gündüz sahnesi! Zamanla kararan vernik yüzünden 'gece' sanıldı. 1715'te Amsterdam belediye binasındaki bir duvara sığsın diye kenarlarından kesildi.",
+s:[['r',0,0,100,133,['G',50,80,80,'#4a3418','#140e08']],
+['l','M60 14 L64 80 M82 8 L74 70 M20 20 L30 70','#4a3a24',1],['r',62,10,10,8,'#3a2a1a'],
+...[[16,52],[30,46],[84,50],[90,62],[24,60],[78,40]].map(([x,y])=>['e',x,y,3,3.6,'#8a6a44']),
+['e',24,86,5.5,9,'#e8cf7a'],['e',24,75,3.2,3.6,'#f0d8a8'],
+['p','M34 133 L36 90 C36 78 43 72 47 72 C52 74 54 82 54 92 L56 133Z','#141008'],['p','M38 84 L54 96 L52 101 L36 89Z','#b23a2a'],
+['e',46,72,5.5,2.2,'#e8e0c8'],['e',46,66,4,5,'#d8b088'],['e',46,60,8,3,'#141008'],
+['p','M58 133 L60 92 C60 82 66 76 70 76 C74 78 78 86 78 94 L80 133Z','#e0c060'],['p','M60 100 L78 100 L78 104 L60 104Z','#f0d88a'],
+['e',70,70,3.6,4.6,'#d8b088'],['e',70,64,7,2.6,'#e8d490'],['l','M76 90 L90 60','#c8a850',1.4]]},
+{t:"Âdem'in Yaratılışı",a:"Michelangelo",y:1512,d:1,
+f:"1990'da bir doktor, Tanrı'nın arkasındaki kırmızı pelerinin şeklinin insan beynine benzediğini öne sürdü. Michelangelo kadavra inceleyerek anatomi öğrenmişti.",
+s:[['r',0,0,100,133,['L',0,0,0,133,'#d4d8cc','#e8e2d0']],
+['p','M0 133 L0 92 C18 86 40 96 52 133Z','#8a8a5a'],['p','M0 133 L0 108 C14 104 26 112 32 133Z','#6a6a42'],
+['p','M5 112 C14 100 28 96 38 100 C44 104 40 112 30 114 C20 116 10 119 5 112Z','#d8a878'],['l','M34 101 L47 78','#d8a878',3.6],['l','M8 108 L22 124','#d0a070',3.4],
+['e',10,101,4,4.6,'#c99868'],['e',9,97,4,2.4,'#6a4a2a'],
+['p','M52 28 C66 12 96 14 100 30 L100 72 C86 78 64 68 52 52Z','#b5463a'],['p','M58 34 C68 24 90 26 96 34 C90 40 72 40 58 34Z','#a03a30'],
+['e',72,48,13,7,'#ddd2c4',-.4],['e',60,41,4,5,'#d8c0a8'],['e',59,46,3.2,4.4,'#ecebe6'],['e',59,37,4,2.6,'#ecebe6'],
+['l','M61 51 L51.5 73','#d8b898',3.2],['e',80,34,3,3,'#d8b090'],['e',88,44,3,3,'#d8b090'],['e',84,58,3,3,'#d8b090']]},
+{t:"Savaş Gemisi Temeraire",a:"J. M. W. Turner",y:1839,d:3,
+f:"Turner bu tabloya 'sevgilim' derdi ve hiçbir teklife satmadı, ulusa bıraktı. Bugün İngiltere'nin 20 sterlinlik banknotunda Turner'ın portresinin yanında yer alıyor.",
+s:[['r',0,0,100,86,['L',0,0,0,86,'#6a8ab0','#b8b8a0','#e8c070','#e86a2a']],['e',76,82,14,10,'#ffb05088'],['e',76,82,6,6,'#ffd890'],
+['r',0,84,100,49,['L',0,84,0,133,'#d0843a','#7a5a40','#2a2a36']],['l','M70 92 L82 92 M66 100 L86 100 M72 108 L80 108','#ffc070',1.4],
+['p','M18 92 L52 92 L48 98 L22 98Z','#d8d0b8'],['l','M26 92 L26 46 M36 92 L36 40 M46 92 L46 50','#d8d0c0',1.2],['l','M26 52 L46 56 M20 70 L36 44 M36 60 L50 78','#d8d0c066',.6],
+['p','M46 96 L68 96 L66 101 L48 101Z','#2a2016'],['r',56,85,2.6,11,'#2a2016'],['e',57,78,5,6,'#6a4a30cc'],['e',54,70,6,5,'#8a6a4a88'],
+['e',30,100,10,1.6,'#e8e0c844']]},
+{t:"La Grande Jatte Adasında Bir Pazar Öğleden Sonrası",a:"Georges Seurat",y:1886,d:3,
+f:"Tam bir 'nokta' tablosu: noktacılığın (pointilizm) simgesi. Yaklaşık iki yıl sürdü; sonradan etrafına noktalardan bir çerçeve bile boyadı. Sağdaki kadın tasmayla bir maymun gezdiriyor!",
+s:[['r',0,0,100,133,['L',0,34,0,133,'#7aa848','#3e6a2a']],['r',0,0,100,32,'#7ab0c8'],['r',0,0,100,10,'#c8d8a0'],['r',0,30,100,4,'#5a8a4a'],
+['p','M10 22 L14 10 L18 22Z','#f8f4e8'],['p','M40 24 L43 14 L46 24Z','#f8f4e8'],
+['r',0,92,100,41,'#2e4a22aa'],['l','M8 0 L10 92 M90 0 L88 92','#2a3a1e',3],
+['e',30,62,8,3,'#d58a3a'],['e',30,72,3,8,'#f2efe0'],['e',14,104,7,4,'#2a2a30'],['e',22,100,3,3,'#e8a040'],
+['p','M72 133 L70 96 C70 84 76 78 80 78 C84 80 86 90 84 100 L92 133Z','#1e1e24'],['e',77,73,8,3,'#1e1e24'],['e',79,79,2.4,3,'#e0c4a0'],
+['p','M86 133 L86 76 C86 70 92 70 92 76 L94 133Z','#16161c'],['r',87,62,5,8,'#16161c'],['e',89,72,2.2,2.6,'#e0c4a0'],
+['e',60,128,3,2,'#3a2a1e'],['l','M63 127 L72 116','#1e1e24',.5],['e',50,84,2.4,7,'#f2efe0'],['e',50,77,2,1,'#d58a3a']]},
+{t:"Kaplumbağa Terbiyecisi",a:"Osman Hamdi Bey",y:1906,d:2,
+f:"Kırmızı cübbeli figür Osman Hamdi'nin kendisi. 2004'te Pera Müzesi'ne rekor fiyata satıldı. Ressam aynı zamanda İstanbul Arkeoloji Müzesi'nin kurucusu.",
+s:[['r',0,0,100,133,['L',0,0,0,110,'#8a7a50','#6a6040']],['r',18,0,64,40,'#3a8a8a'],
+...[24,32,40,48,56,64,72].map(x=>['l',`M${x} 0 L${x} 40`,'#2a6a6a',.8]),...[8,16,24,32].map(y=>['l',`M18 ${y} L82 ${y}`,'#2a6a6a',.8]),
+['p','M40 40 L40 24 Q50 12 60 24 L60 40Z','#2a4a3a'],['r',0,110,100,23,'#8a6a4a'],['r',0,108,100,3,'#6a4a30'],
+['p','M36 133 C36 110 40 86 48 76 C56 74 62 86 64 110 L66 133Z','#9e2b2a'],['l','M50 80 L50 133','#7a1e1e',1],
+['e',50,57,5.5,5.5,'#e8d8b0'],['e',50,66,3.6,4.6,'#c89a6a'],['e',50,71,3,3,'#5a4030'],
+['e',50,90,4.5,3,'#c9a050'],['l','M44 86 L34 120','#c9a050',1.3],
+['e',26,124,6,3,'#6a5a3a'],['e',47,127,5,2.5,'#5a4a30'],['e',70,124,6,3,'#6a5a3a'],['e',84,118,5,2.5,'#5a4a30'],['e',14,116,4,2,'#6a5a3a']]},
+{t:"Amerikan Gotiği",a:"Grant Wood",y:1930,d:2,
+f:"Çiftçi çift aslında çift değil: kadın için ressamın kız kardeşi Nan, adam için de diş hekimi poz verdi.",
+s:[['r',0,0,100,133,'#a8c0cc'],['e',10,50,14,16,'#5a7a4a'],['e',92,44,12,14,'#5a7a4a'],['r',86,50,14,22,'#a03a2a'],
+['r',14,40,72,60,'#e8e0c8'],['p','M28 40 L50 16 L72 40Z','#e0d8c0'],['p','M44 38 L44 30 Q50 20 56 30 L56 38Z','#3a3a3a'],['p','M46 37 L46 31 Q50 24 54 31 L54 37Z','#e8e6e0'],
+...[18,22,26,30,34,66,70,74,78,82].map(x=>['l',`M${x} 40 L${x} 100`,'#d0c8b0',.6]),
+['p','M6 133 L10 92 C14 82 32 82 36 92 L40 133Z','#3a2e24'],['e',23,90,7,2.2,'#e8e0d0'],['e',23,92,1.2,1.2,'#e8d090'],
+['e',23,76,6,8,'#e0c4a0'],['e',23,69,6.6,4,'#8a6a3a'],
+['p','M54 133 L58 86 C62 76 82 76 86 86 L90 133Z','#1e1e1e'],['r',68,84,8,22,'#e8e4dc'],['p','M62 96 L66 133 L78 133 L82 96 L76 100 L68 100Z','#3a4a6a'],
+['e',72,66,6,9,'#e0c4a0'],['l','M68 64 L71 64 M73 64 L76 64','#4a4a4a',.7],
+['l','M86 133 L86 86','#6a4a2a',1.3],['l','M82 86 L82 72 M86 86 L86 70 M90 86 L90 72 M82 86 L90 86','#8a8a8a',1.1]]}
+];
+
+const STARRY='data:image/png;base64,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';
+/* Ressam otoportreleri (kodla çizildi) */
+const SELF=[
+{t:"Bandajlı Kulaklı Otoportre",a:"Vincent van Gogh",y:1889,d:2,self:1,
+f:"Aralık 1888'de Gauguin'le kavgadan sonra kulağının bir parçasını kesti ve bu parçayı bir genelevde çalışan Gabrielle adlı genç kadına verdi. Birkaç hafta sonra bu otoportreyi yaptı; arkada sevdiği bir Japon baskısı asılı.",
+s:[['r',0,0,100,133,['L',0,0,100,0,'#9aa58a','#b8b89a']],['r',58,6,40,56,'#e8d8b0'],['p','M64 52 L76 36 L88 52Z','#6a8aa0'],['e',82,22,6,4,'#c8503a'],['r',2,8,22,64,'#c8c0a8'],['l','M8 8 L8 72 M18 8 L18 72','#8a8068',1.4],
+['p','M14 133 C16 100 30 80 50 78 C70 80 84 100 86 133Z','#3a6a50'],['l','M50 82 L50 133','#24442f',1.4],
+['e',50,58,13,17,'#d8b88a'],['e',50,74,11,8,'#c8702a'],['e',50,40,15,8,'#2a2a38'],['e',50,47,16,4,'#6a5a4a'],
+['e',44,56,2.4,1.4,'#3a6a4a'],['e',56,56,2.4,1.4,'#3a6a4a'],['e',63,63,8,12,'#f0f0e8'],['l','M40 70 C46 80 60 80 66 70','#f0f0e8',2.4]]},
+{t:"Otoportre (1500)",a:"Albrecht Dürer",y:1500,d:3,self:1,
+f:"Kendini İsa ikonaları gibi tam karşıdan, simetrik çizdi; o dönem bir ressam için cüretkâr bir hamleydi. 'AD' monogramını bir logo gibi her işine koydu ve kopyalarına karşı mahkemeye bile başvurduğu anlatılır.",
+s:[['r',0,0,100,133,'#1a120c'],['p','M30 40 C28 66 30 90 36 104 L44 100 C40 80 40 60 42 44Z','#6a4024'],['p','M70 40 C72 66 70 90 64 104 L56 100 C60 80 60 60 58 44Z','#6a4024'],
+['p','M18 133 C20 100 32 80 50 78 C68 80 80 100 82 133Z','#5a3a24'],['p','M30 90 C38 82 62 82 70 90 L66 100 C56 92 44 92 34 100Z','#8a6a4a'],
+['e',50,52,12,16,'#e0b890'],['e',50,36,13,7,'#6a4024'],['e',50,68,8,7,'#6a4024'],['e',45,50,2.2,1.2,'#3a2416'],['e',55,50,2.2,1.2,'#3a2416'],['l','M50 51 L50 58','#b8906a',.8],
+['e',44,114,6,5,'#e0b890'],['r',8,46,6,5,'#c8a050'],['r',86,46,6,5,'#c8a050'],['r',82,58,12,2,'#c8a050']]},
+{t:"İki Daireli Otoportre",a:"Rembrandt",y:1665,d:3,self:1,
+f:"1656'da iflas etti; evini ve koca sanat koleksiyonunu açık artırmada satmak zorunda kaldı. Yine de ölene kadar kendini çizmeyi bırakmadı: yaklaşık 80 otoportresi var.",
+s:[['r',0,0,100,133,['G',60,50,80,'#5a4a36','#1e160e']],['l','M64 20 A22 22 0 1 1 63.9 20','#7a6a52',1.6],['l','M18 40 A12 12 0 1 1 17.9 40','#6a5a42',1.4],
+['p','M16 133 C18 98 30 74 50 72 C70 74 82 98 84 133Z','#3a2a1a'],['p','M42 78 L50 133 L58 78Z','#8a3a2a'],
+['e',50,32,20,8,'#1a1410'],['e',50,26,16,6,'#f0ece0'],['e',50,52,13,16,'#c89a6a'],['e',54,46,6,6,'#e0b888aa'],['e',36,52,4,6,'#d8d0c0'],['e',64,52,4,6,'#d8d0c0'],
+['e',45,50,2,1.2,'#2a1a10'],['e',55,50,2,1.2,'#2a1a10'],['e',50,66,6,3,'#b8a890'],['e',28,112,11,5,'#8a6a4a'],['l','M30 110 L18 96','#c8b890',1.2]]},
+{t:"Torino Otoportresi",a:"Leonardo da Vinci",y:1512,d:2,self:1,
+f:"Defterlerini aynadan okunacak şekilde, sağdan sola yazdı. Kırmızı tebeşirle çizilmiş bu uzun sakallı yüz, bugün herkesin aklındaki 'Leonardo yüzü' oldu; gerçekten kendisi mi, hâlâ tartışılıyor.",
+s:[['r',0,0,100,133,['L',0,0,0,133,'#efdcb8','#e0c89c']],['e',50,46,13,16,'#e6c8a0'],
+['p','M38 56 C34 82 42 108 50 120 C58 108 66 82 62 56 C56 64 44 64 38 56Z','#b8603a66'],
+...[40,44,48,52,56,60].map(x=>['l',`M${x} 62 C${x-2} 80 ${x+1} 100 ${50+(x-50)*.4} 118`,'#a0502a',.7]),
+['l','M37 34 C30 50 30 70 34 90 M63 34 C70 50 70 70 66 90','#a0502a',.8],['l','M38 32 C42 26 58 26 62 32','#a0502a',.8],
+['l','M42 42 L47 42 M53 42 L58 42','#7a3018',1],['l','M50 44 L48 54 L52 55','#a0502a',.7],['l','M45 59 Q50 61 55 59','#7a3018',.8],
+['l','M40 46 C42 50 46 50 47 47 M53 47 C54 50 58 50 60 46','#a0502a',.5]]}
+];
+const META={
+"Yıldızlı Gece":{m:"Post-Empresyonizm",mu:"MoMA, New York",tk:"Tuval üzerine yağlıboya · 74×92 cm",k:"Selvi yere değil göğe uzanır: Van Gogh'a göre ölümle gökyüzü arasındaki köprü.",c:["Theo van Gogh","Kardeşi, Goupil galerisinde sanat tüccarı","Vincent'in mektupları yine masamda... Saint-Rémy'den, penceresinden bakarak yaptığı o gece resmini anlatıp duruyordu."]},
+"Mona Lisa":{m:"Yüksek Rönesans",mu:"Louvre, Paris",tk:"Kavak paneli üzerine yağlıboya · 77×53 cm",k:"Kaşları yok! Sfumato ile kenarlar duman gibi eriyor.",c:["Kral I. François","Fransa kralı, Leonardo'yu sarayına aldı","Floransalı ustam bir kadın portresini yıllardır elinden bırakmıyor, yanında Fransa'ya kadar getirdi."]},
+"İnci Küpeli Kız":{m:"Hollanda Altın Çağı",mu:"Mauritshuis, Lahey",tk:"Tuval üzerine yağlıboya · 44,5×39 cm",k:"Mavi türban pahalı lapis lazuli'den: Vermeer ultramarin için borca girdi.",c:["Pieter van Ruijven","Delftli koleksiyoncu, Vermeer'in hamisi","Delft'te bir ressam var, ışığı pencereden süzer gibi boyuyor. Elimdeki tabloların yarısı onun."]},
+"Çığlık":{m:"Ekspresyonizm",mu:"Ulusal Müze, Oslo",tk:"Karton üzerine tempera ve pastel · 91×73,5 cm",k:"Çığlık atan figür değil, doğa: Munch günbatımında 'doğadan geçen sonsuz bir çığlık' duyduğunu yazdı.",c:["Max Linde","Lübeckli göz doktoru, Munch'un hamisi","Norveçli dostum kızıl bir göğü, köprüde kulaklarını kapatan birini anlatıyor; hepimizi biraz ürkütüyor."]},
+"Ayçiçekleri":{m:"Post-Empresyonizm",mu:"Ulusal Galeri, Londra",tk:"Tuval üzerine yağlıboya · 92×73 cm",k:"Sarı Ev + sarı çiçek + sarı fon: Arles sarısı.",c:["Theo van Gogh","Kardeşi, Goupil galerisinde sanat tüccarı","Vincent Arles'tan yazdı: Gauguin gelmeden odayı sarı çiçeklerle dolduracakmış."]},
+"Kanagawa'da Büyük Dalga":{m:"Ukiyo-e",mu:"Met, British Museum ve başka koleksiyonlar",tk:"Ahşap baskı (nishiki-e) · yaklaşık 25×37 cm",k:"Dev dalga, minicik Fuji: Fuji Dağı'nın 36 Görünümü serisinden.",c:["Nishimuraya Yohachi","Edo'lu yayıncı, serinin baskıcısı","Yaşlı ustanın Fuji serisi kapışılıyor; yeni ithal Prusya mavisiyle bastırdık, dalgalı olan en çok satan."]},
+"Öpücük":{m:"Viyana Secession",mu:"Belvedere, Viyana",tk:"Tuval üzerine yağlıboya ve altın varak · 180×180 cm",k:"Erkeğin giysisinde kareler, kadınınkinde daireler.",c:["Ferdinand Bloch-Bauer","Viyanalı koleksiyoncu, Klimt'in hamisi","Gustav altın döneminde; çiçekli bir çayırda sarılan bir çift boyuyor, devlet daha bitmeden almak istiyor."]},
+"Su Zambakları":{m:"Empresyonizm",mu:"Musée de l'Orangerie, Paris (dev panolar) ve diğerleri",tk:"Tuval üzerine yağlıboya · yaklaşık 250 versiyon",k:"Ufuk çizgisi yok: resim sadece su yüzeyi ve yansımalar.",c:["Georges Clemenceau","Fransa başbakanı, Monet'nin yakın dostu","Claude'u Giverny'deki bahçesinden çıkaramıyorum; gözleri bozulsa da havuzu boyamaya devam ediyor."]},
+"Kompozisyon II (Kırmızı, Mavi, Sarı)":{m:"De Stijl",mu:"Kunsthaus, Zürih",tk:"Tuval üzerine yağlıboya · 46×46 cm",k:"Yeşil yok, çapraz yok: üç ana renk, beyaz ve siyah çizgi.",c:["Salomon Slijper","Hollandalı koleksiyoncu, Mondrian dostu","Piet artık ağaç bile çizmiyor; sadece siyah çizgiler ve üç ana renk."]},
+"Başak Toplayanlar":{m:"Realizm",mu:"Musée d'Orsay, Paris",tk:"Tuval üzerine yağlıboya · 84×111 cm",k:"Üç kadın, üç hareket: eğil, topla, doğrul.",c:["Alfred Sensier","Millet'nin dostu, tüccarı ve biyografi yazarı","Jean-François yine Barbizon tarlalarında, hasattan geriye kalan başakları toplayan köylü kadınları boyuyor."]},
+"Venüs'ün Doğuşu":{m:"Erken Rönesans",mu:"Uffizi, Floransa",tk:"Tuval üzerine tempera · 172×278 cm",k:"Antik çağdan beri ilk büyük çıplak tanrıça, deniz kabuğuyla kıyıya geliyor.",c:["Lorenzo di Pierfrancesco de' Medici","Floransalı Medici, Botticelli'nin hamisi","Sandro'ya villam için mitoloji sahneleri ısmarladım; denizden doğan tanrıça en güzeli."]},
+"Sis Denizi Üzerindeki Gezgin":{m:"Romantizm",mu:"Hamburger Kunsthalle",tk:"Tuval üzerine yağlıboya · 95×75 cm",k:"Rückenfigur: sırtı dönük adam = sen. Manzaraya onun gözünden bakıyorsun.",c:["Kral III. Friedrich Wilhelm","Prusya kralı, Friedrich'in eserlerini aldı","Dresdenli ressam dağları, sisleri ve sırtı dönük yalnız insanları seviyor."]},
+"Gece Devriyesi":{m:"Hollanda Altın Çağı",mu:"Rijksmuseum, Amsterdam",tk:"Tuval üzerine yağlıboya · 363×437 cm",k:"Gece değil, kararan vernik.",c:["Kaptan Frans Banninck Cocq","Tablodaki siyahlı kaptanın ta kendisi","Bölüğümün resmini Rembrandt'a ısmarladık; beni ortaya, ışığın içine koydu."]},
+"Âdem'in Yaratılışı":{m:"Yüksek Rönesans",mu:"Sistine Şapeli tavanı, Vatikan",tk:"Fresk · yaklaşık 280×570 cm",k:"Parmaklar dokunmuyor: o küçük boşluk hayat kıvılcımı.",c:["Papa II. Julius","Sistine tavanını ısmarlayan papa","O huysuz heykeltıraşı tavana çıkardım; dört yıldır boynu bükük boyuyor ve bana bitirmediğini söylüyor."]},
+"Savaş Gemisi Temeraire":{m:"Romantizm",mu:"Ulusal Galeri, Londra",tk:"Tuval üzerine yağlıboya · 91×122 cm",k:"Hayalet gibi eski yelkenliyi kara bir buharlı römorkör çekiyor: eski dünya buhar çağına teslim.",c:["John Ruskin","Turner'ın en büyük savunucusu, eleştirmen","Turner'ın günbatımları için kitaplar yazıyorum; Thames'te son yolculuğuna çekilen o eski gemiyi görmelisin."]},
+"La Grande Jatte Adasında Bir Pazar Öğleden Sonrası":{m:"Neo-Empresyonizm",mu:"Art Institute of Chicago",tk:"Tuval üzerine yağlıboya · 208×308 cm",k:"Noktalar tuvalde karışmaz, gözde karışır.",c:["Félix Fénéon","'Neo-Empresyonizm' adını koyan eleştirmen","Genç Seurat Seine kıyısındaki pazar kalabalığını milyonlarca küçük noktayla boyadı."]},
+"Kaplumbağa Terbiyecisi":{m:"Oryantalizm",mu:"Pera Müzesi, İstanbul",tk:"Tuval üzerine yağlıboya · 221,5×120 cm",k:"Kaplumbağalar, yavaş ilerleyen reformların simgesi diye yorumlanır.",c:["İbrahim Edhem Paşa","Osman Hamdi'nin babası, sadrazam","Oğlumu hukuk okusun diye Paris'e gönderdim, ressam olup döndü. Şimdi de kaplumbağa eğiten bir derviş boyuyor."]},
+"Amerikan Gotiği":{m:"Bölgecilik",mu:"Art Institute of Chicago",tk:"Kompozit panel üzerine yağlıboya · 78×65 cm",k:"Dirgen her yerde: adamın tulum dikişlerinde, penceredeki çizgilerde.",c:["Nan Wood Graham","Ressamın kız kardeşi ve modeli","Ağabeyim beni bir Iowa evinin önüne, dişçimizin yanına dikti. İnsanlar hâlâ karısı mıyım diye soruyor!"]},
+"Bandajlı Kulaklı Otoportre":{m:"Post-Empresyonizm",mu:"Courtauld Galerisi, Londra",tk:"Tuval üzerine yağlıboya · 60×49 cm",k:"Bandaj resimde sağda ama ayna yüzünden: aslında sol kulağını kesti.",c:["Theo van Gogh","Kardeşi, Goupil galerisinde sanat tüccarı","Ağabeyim hastaneden çıktı, kürk şapkasıyla ve bandajıyla kendini boyamış. Arkada sevdiği Japon baskısı var."]},
+"Otoportre (1500)":{m:"Kuzey Rönesansı",mu:"Alte Pinakothek, Münih",tk:"Panel üzerine yağlıboya · 67×49 cm",k:"Kendini İsa gibi tam karşıdan çizen ressam: özgüven %100.",c:["İmparator I. Maximilian","Kutsal Roma İmparatoru, ressamın hamisi","Nürnbergli ustam baskılarını tüm Avrupa'ya satıyor; kendini bile ikon gibi boyadı."]},
+"İki Daireli Otoportre":{m:"Hollanda Altın Çağı",mu:"Kenwood House, Londra",tk:"Tuval üzerine yağlıboya · 114×94 cm",k:"Yaklaşık 80 otoportre: 17. yüzyılın selfie ustası.",c:["Jan Six","Amsterdamlı koleksiyoncu, ressamın dostu","Dostum iflas etti, evi satıldı ama hâlâ beyaz başlığı ve paletiyle kendini boyuyor."]},
+"Torino Otoportresi":{m:"Yüksek Rönesans",mu:"Biblioteca Reale, Torino",tk:"Kâğıt üzerine kırmızı tebeşir · 33×21 cm",k:"Kırmızı tebeşir, uzun sakal: herkesin aklındaki Leonardo yüzü.",c:["Kral I. François","Fransa kralı, Leonardo'yu sarayına aldı","Ustam yaşlandı ama defterlerine hâlâ ters yazıyla bir şeyler yazıyor."]}
+};
+const MOVES=["Erken Rönesans","Yüksek Rönesans","Kuzey Rönesansı","Maniyerizm","Hollanda Altın Çağı","Rokoko","Neoklasisizm","Romantizm","Realizm","Empresyonizm","Post-Empresyonizm","Neo-Empresyonizm","Ekspresyonizm","Viyana Secession","De Stijl","Ukiyo-e","Oryantalizm","Bölgecilik","Kübizm","Sürrealizm"];
+const EXTRA=["Son Akşam Yemeği · Leonardo da Vinci","Nedimeler · Diego Velázquez","Gece Kuşları · Edward Hopper","Belleğin Azmi · Salvador Dalí","Guernica · Pablo Picasso","Kırmızı Uyum · Henri Matisse","Kartlar Oynayanlar · Paul Cézanne","Kırmızı Bağ · Vincent van Gogh","Moulin de la Galette'de Dans · Pierre-Auguste Renoir","Moulin Rouge'da · Henri de Toulouse-Lautrec","Kırda Öğle Yemeği · Édouard Manet","Ressamın Atölyesi · Gustave Courbet"];
+const XART=["Paul Cézanne","Pierre-Auguste Renoir","Wassily Kandinsky","Caravaggio","Francisco Goya","René Magritte","Paul Gauguin","Edgar Degas","Henri de Toulouse-Lautrec","Berthe Morisot","Raffaello","Tiziano","Gustave Courbet","Édouard Manet"];
+const PR=[1000,2000,3000,5000,10000,15000,20000,30000,50000,100000,200000,300000,500000,750000,1000000];
+const SAFE=[4,9];
+const RES=[8,11,16,22,32,45,64,90,128,256];
+const PASS=20,WIN=10,BONUS=5;
+const DIFF={kolay:{n:'Kolay',px:150,hint:3,st:1,mix:[7,6,2],acc:.1,d:'150 px, ipucu 3 px, %20 detayla başlar'},normal:{n:'Normal',px:100,hint:5,st:0,mix:[5,6,4],acc:0,d:'100 px, ipucu 5 px, %10 detayla başlar'},zor:{n:'Zor',px:60,hint:8,st:0,mix:[3,6,6],acc:-.12,d:'60 px, ipucu 8 px, zor eserler ağırlıklı'}};
+const THEMES={suatilyus:['suatilyus','#17264f','#0b4f57','#ffc91f','#ff6a13','#ff3e8a'],gece:['Gece müzesi','#0c0a10','#3a0f2a','#ffc91f','#ff6a13','#ff3e8a'],gameboy:['Gameboy','#0f380f','#306230','#8bac0f','#9bbc0f','#e0f8d0'],ronesans:['Rönesans','#3a1410','#5a2a10','#e8b84a','#b8461e','#e07a4a']};
+const MINEMODE={once:'Öncelikli',karisik:'Karışık',kapali:'Kapalı'};
+let SET={zor:'normal',tema:'suatilyus',mine:'once'};try{Object.assign(SET,JSON.parse(localStorage.getItem('kurator-ayar')||'{}'))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('kurator-ayar',JSON.stringify(SET))}catch(e){}};
+const D=()=>DIFF[SET.zor]||DIFF.normal;
+const applyTheme=()=>{document.documentElement.dataset.tema=SET.tema};applyTheme();
+const $=i=>document.getElementById(i);
+const fmt=n=>n.toLocaleString('tr-TR');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* Piksel ikonlar */
+const ICONS={frame:'1111111 1000001 1011101 1010101 1011101 1000001 1111111',half:'1110000 1010000 1110000 0000000 0001110 0001010 0001110',phone:'0110000 0110000 0100000 0100000 0110010 0011110 0001100',crowd:'0100010 1110111 0100010 1110111 1110111 0000000 1111111',door:'1111100 1000100 1000100 1001100 1000100 1000100 1111111'};
+document.querySelectorAll('canvas[data-i]').forEach(c=>{const x=c.getContext('2d');x.fillStyle='#0c0a10';ICONS[c.dataset.i].split(' ').forEach((r,y)=>[...r].forEach((v,i)=>v==='1'&&x.fillRect(i,y,1,1)))});
+
+/* Koleksiyon ve orijinaller: bulutta (db + assets), olmazsa bu tarayıcıda */
+let MINE=[];try{MINE=JSON.parse(localStorage.getItem('kurator-koleksiyon')||'[]')}catch(e){}
+let LORIG={};try{LORIG=JSON.parse(localStorage.getItem('kurator-orijinal')||'{}')}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem('kurator-koleksiyon',JSON.stringify(MINE));localStorage.setItem('kurator-orijinal',JSON.stringify(LORIG));return true}catch(e){return false}};
+let DB=null,AS=null,ORIG={},ORIGDOC={},CLOUD=[],cloudState='bağlanıyor';
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return(h>>>0).toString(36)};
+const keyOf=it=>'k'+hash(it.t+'|'+it.a);
+const okUrl=u=>typeof u==='string'&&(u.startsWith('/_blob/')||u.startsWith('https://')||u.startsWith('data:image/'));
+
+function items(){
+  const base=P.map(p=>Object.assign({},p,META[p.t]||{}));
+  base.find(p=>p.t==='Yıldızlı Gece').img=STARRY;
+  const own=x=>({t:String(x.t||'İsimsiz'),a:String(x.a||'Bilinmeyen'),y:x.y||'',m:x.m||'',f:x.f||'Senin koleksiyonundan.',u:x.u||x.url,d:2,id:x.id,mine:1,cloud:!!x.cloud});
+  return base.concat(SELF.map(p=>Object.assign({},p,META[p.t]||{})),CLOUD.filter(x=>okUrl(x.url)).map(x=>own({...x,cloud:1})),MINE.map(own));
+}
+let ALL=items();
+const dropSrc=k=>{for(const key of [...SRC.keys()])if(key===k)SRC.delete(key)};
+(async()=>{
+  try{DB=await window.claude?.use?.('db')}catch(e){DB=null}
+  try{AS=await window.claude?.use?.('assets')}catch(e){AS=null}
+  cloudState=DB&&AS?'bulut':'yerel';
+  if(!DB)return;
+  DB.collection('originals').onSnapshot(s=>{const n={},nd={};s.docs.forEach(d=>{const v=d.data();if(v&&okUrl(v.url)){n[d.id]=v.url;nd[d.id]=v}});
+    const changed=[...new Set([...Object.keys(n),...Object.keys(ORIG)])].filter(k=>n[k]!==ORIG[k]);ORIG=n;ORIGDOC=nd;changed.forEach(dropSrc);if(changed.length)refresh()},()=>{});
+  DB.collection('eserler').onSnapshot(s=>{CLOUD=s.docs.map(d=>({...d.data(),id:d.id}));if(S&&S.lv===0&&!S.locked&&S.st===D().st&&!S.log.length)newGame()},()=>{});
+})();
+function refresh(){if(!S)return;if(!$('ov').classList.contains('on')&&!S.locked)render();const mc=$('mc');if(mc&&mc.dataset.k){const it=ALL.find(i=>keyOf(i)===mc.dataset.k);if(it)drawTo(mc,it,RES.length-1)}}
+async function shrink(file,max){const url=URL.createObjectURL(file);try{const im=await loadImg(url),k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(url)}}
+async function storeImage(file){
+  const c=await shrink(file,640);
+  if(DB&&AS){try{const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9)),a=await AS.upload(blob);return{url:okUrl(a.url)?a.url:'/_blob/'+a.id,asset:a.id,cloud:true}}catch(e){}}
+  const s=await shrink(file,360);return{url:s.toDataURL('image/jpeg',.85),cloud:false};
+}
+async function setOriginal(it,file){
+  const r=await storeImage(file),k=keyOf(it);
+  if(r.cloud){const old=ORIGDOC[k];await DB.doc('originals/'+k).set({t:it.t,a:it.a,url:r.url,asset:r.asset});ORIG[k]=r.url;ORIGDOC[k]={t:it.t,a:it.a,url:r.url,asset:r.asset};if(old&&old.asset&&old.asset!==r.asset)AS.delete(old.asset).catch(()=>{})}
+  else{LORIG[k]=r.url;if(!saveLocal())r.lost=true}
+  dropSrc(k);return r;
+}
+async function removeOriginal(k){
+  if(ORIGDOC[k]&&DB){const a=ORIGDOC[k].asset;await DB.doc('originals/'+k).delete();delete ORIG[k];delete ORIGDOC[k];if(a&&AS)AS.delete(a).catch(()=>{})}
+  if(LORIG[k]){delete LORIG[k];saveLocal()}
+  dropSrc(k);
+}
+const origOf=it=>ORIG[keyOf(it)]||LORIG[keyOf(it)];
+
+/* Kaynak görüntü: kodla çizim, piksel katmanlı Yıldızlı Gece ya da senin yüklediğin fotoğraf */
+function paint(ctx,p,W){
+  const k=W/100;ctx.save();ctx.scale(k,k);ctx.fillStyle='#efe7d6';ctx.fillRect(0,0,100,133);
+  const fill=f=>{if(typeof f==='string')return f;const g=f[0]==='L'?ctx.createLinearGradient(f[1],f[2],f[3],f[4]):ctx.createRadialGradient(f[1],f[2],0,f[1],f[2],f[3]);const cs=f.slice(f[0]==='L'?5:4);cs.forEach((c,i)=>g.addColorStop(cs.length>1?i/(cs.length-1):0,c));return g};
+  for(const s of p.s){const t=s[0];
+    if(t==='r'){ctx.fillStyle=fill(s[5]);ctx.fillRect(s[1],s[2],s[3],s[4])}
+    else if(t==='e'){ctx.fillStyle=fill(s[5]);ctx.beginPath();ctx.ellipse(s[1],s[2],s[3],s[4],s[6]||0,0,Math.PI*2);ctx.fill()}
+    else if(t==='p'){ctx.fillStyle=fill(s[2]);ctx.fill(new Path2D(s[1]))}
+    else if(t==='l'){ctx.strokeStyle=s[2];ctx.lineWidth=s[3];ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(s[1]))}}
+  ctx.restore();
+}
+const loadImg=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
+const SRC=new Map();
+function source(it){
+  const key=keyOf(it);
+  if(SRC.has(key))return SRC.get(key);
+  let pr;const o=it.noOrig?null:origOf(it);
+  if(o)pr=loadImg(o).then(im=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);return c}).catch(()=>{SRC.delete(key);return source(Object.assign({},it,{noOrig:1}))});
+  else if(it.img)pr=loadImg(it.img).then(im=>{const W=168,H=133,L=5,c=document.createElement('canvas');c.width=W;c.height=H*L;const x=c.getContext('2d');x.drawImage(im,0,0);
+    const d=x.getImageData(0,0,W,H*L).data,o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d'),od=ox.createImageData(W,H);
+    for(let i=0;i<W*H;i++)for(let l=0;l<L;l++){const q=(l*W*H+i)*4;if(d[q+3]>0){od.data.set(d.subarray(q,q+4),i*4)}}
+    ox.putImageData(od,0,0);return o});
+  else if(it.u)pr=loadImg(it.u).then(im=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);return c});
+  else{const c=document.createElement('canvas');c.width=512;c.height=681;paint(c.getContext('2d'),it,512);pr=Promise.resolve(c)}
+  SRC.set(key,pr);return pr;
+}
+function pixelate(src,w){
+  w=Math.min(w,src.width);const h=Math.max(1,Math.round(w*src.height/src.width));
+  let cur=src;
+  while(cur.width/2>w){const n=document.createElement('canvas');n.width=Math.max(w,cur.width>>1);n.height=Math.max(h,cur.height>>1);const x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cur,0,0,n.width,n.height);cur=n}
+  const o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cur,0,0,w,h);return o;
+}
+async function drawTo(cv,it,stage){const s=await source(it),p=pixelate(s,RES[stage]);cv.width=p.width;cv.height=p.height;cv.getContext('2d').drawImage(p,0,0);return s}
+
+let S;
+function newGame(){
+  ALL=items();
+  const idx=d=>sh(ALL.map((x,i)=>[x,i]).filter(([x])=>x.d===d).map(([,i])=>i));
+  const mineIdx=sh(ALL.map((x,i)=>[x,i]).filter(([x])=>x.mine).map(([,i])=>i));
+  const notMine=a=>a.filter(i=>!ALL[i].mine);
+  let t1=notMine(idx(1)),t2=notMine(idx(2)),t3=notMine(idx(3));
+  if(SET.mine==='karisik')t2=sh([...t2,...mineIdx]);
+  const [m1,m2,m3]=D().mix;
+  let mid=t2.slice(0,m2);
+  if(SET.mine==='once'){const take=mineIdx.slice(0,9);mid=[...take,...t2.filter(i=>!take.includes(i))].slice(0,Math.max(m2,take.length));mid=sh(mid)}
+  const order=[...t1.slice(0,m1),...mid,...t3.slice(0,m3)].slice(0,15);
+  const pool=[...t1,...t2,...t3,...(SET.mine==='kapali'?[]:mineIdx)];
+  while(order.length<15){const r=pool.find(i=>!order.includes(i));if(r==null)break;order.push(r)}
+  {const fm=order.findIndex(i=>ALL[i].mine);if(SET.mine==='once'&&fm>5)order.splice(5,0,...order.splice(fm,1))}
+  const reserve=sh(pool.filter(i=>!order.includes(i)));
+  S={order,reserve,lv:0,px:D().px,st:0,j:{T:1,S:1,P:1,A:1},removed:[],opts:null,kind:null,locked:false,over:false,used:0,log:[]};
+  setupQ();
+}
+const cur=()=>ALL[S.order[S.lv]];
+function setupQ(){
+  const it=cur();
+  S.st=D().st;S.removed=[];S.locked=false;
+  const kinds=it.self?['a','a','m']:it.m?['t','t','a','a','m']:['t','a'];
+  S.kind=kinds[Math.random()*kinds.length|0];
+  if(S.kind==='t'){const others=ALL.filter(x=>x!==it&&!x.self).map(x=>x.t+' · '+x.a).concat(EXTRA);S.opts=sh([it.t+' · '+it.a,...sh([...new Set(others)]).slice(0,3)])}
+  else if(S.kind==='a'){const arts=[...new Set(ALL.map(x=>x.a).concat(XART))].filter(a=>a!==it.a);S.opts=sh([it.a,...sh(arts).slice(0,3)])}
+  else S.opts=sh([it.m,...sh(MOVES.filter(m=>m!==it.m)).slice(0,3)]);
+  render();
+}
+const ans=it=>S.kind==='t'?it.t+' · '+it.a:S.kind==='a'?it.a:it.m;
+function frameSize(src){const r=src.width/src.height,f=$('frame'),max=Math.min(innerWidth-40,r>1?440:340);const w=r>1?max:Math.min(max,262*r/0.75);f.style.width=w+'px';f.style.height=(w-20)/r+20+'px'}
+function qText(it){
+  if(S.kind==='t')return 'Bu hangi tablo?';
+  if(S.kind==='a')return it.self?'Bu otoportre hangi ressamın?':'Bu tablo kimin?';
+  return it.self?'Bu ressam hangi akımın/dönemin ustası?':'Bu tablo hangi akıma ait?';
+}
+async function render(){
+  const it=cur(),src=await drawTo($('cv'),it,S.st);frameSize(src);
+  $('tag').textContent=`Detay %${(S.st+1)*10} · ${Math.min(RES[S.st],src.width)} px`;
+  $('bar').innerHTML=RES.map((r,i)=>`<i class="${i<=S.st?'on':''}"></i>`).join('');
+  $('qNo').textContent=(S.lv+1)+'/15';$('prize').textContent=fmt(PR[S.lv]);$('pxLeft').textContent=S.px;
+  $('question').textContent=qText(it);
+  $('opts').innerHTML=S.opts.map((o,k)=>{const [a,b]=o.split(' · ');
+    return `<button class="px opt${S.removed.includes(k)?' gone':''}" data-i="${k}" ${S.locked?'disabled':''}><b>${'ABCD'[k]}</b>${esc(a)}${b?`<em>${esc(b)}</em>`:''}</button>`}).join('');
+  const L=S.locked;
+  $('hint').textContent=`İpucu: +%10 detay · −${D().hint} px`;$('hint').disabled=L||S.px<D().hint||S.st>=RES.length-1;
+  $('pass').disabled=L||S.px<PASS||!S.reserve.length;
+  $('jT').disabled=L||!S.j.T||S.st>=4;$('jS').disabled=L||!S.j.S;$('jP').disabled=L||!S.j.P;$('jA').disabled=L||!S.j.A;$('quit').disabled=L;
+  save();
+}
+function plus(n){const e=document.createElement('span');e.className='plus';e.textContent=(n>0?'+':'')+n;$('pxBox').append(e);setTimeout(()=>e.remove(),1500)}
+function hint(){const h=D().hint;if(S.px<h||S.st>=RES.length-1)return;S.px-=h;S.used+=h;S.st++;plus(-h);render()}
+function jT(){S.j.T=0;S.st=Math.max(S.st,4);render()}
+function jS(){const it=cur();S.j.S=0;S.removed=sh(S.opts.map((o,k)=>k).filter(k=>S.opts[k]!==ans(it))).slice(0,2);render()}
+function guess(){const it=cur(),right=Math.random()<[0,.9,.8,.7][it.d]+D().acc;const pool=S.opts.filter((o,k)=>!S.removed.includes(k));
+  return right?{g:ans(it),c:Math.round(rnd(70,96))}:{g:sh(pool.filter(o=>o!==ans(it)))[0],c:Math.round(rnd(40,62))}}
+function jP(){
+  S.j.P=0;render();const it=cur(),c=it.c||["Galerici bir dost","Senin koleksiyonunu bilen biri","Bu tabloyu senin koleksiyonunda gördüm galiba..."],{g,c:conf}=guess();
+  const [a,b]=g.split(' · ');
+  show(`<h2>Simsarı ara</h2><div class="call"><canvas id="av" width="12" height="12"></canvas><div><strong class="px-t" style="font-size:19px">${esc(c[0])}</strong><p class="sub" style="margin:0">${esc(c[1])}</p></div></div>
+  <div class="box typed" id="tp"></div><div class="row"><button class="px y" id="next">Teşekkürler</button></div>`);
+  avatar($('av'),c[0]);
+  type($('tp'),`“${c[2]} Bence cevap ${a}${b?' ('+b+')':''}. %${conf} eminim.”`);
+  $('next').onclick=hide;
+}
+function avatar(cv,name){const x=cv.getContext('2d'),h=[...name].reduce((s,ch)=>s*31+ch.charCodeAt(0)>>>0,7),pal=['#0b4f57','#19b8b5','#ff6a13','#ff3e8a','#ffc91f','#fff3d6'];
+  x.fillStyle=pal[h%6];x.fillRect(0,0,12,12);x.fillStyle='#e8c09a';x.fillRect(3,3,6,6);x.fillStyle=pal[(h>>3)%6];x.fillRect(2,1,8,3);x.fillRect(1,10,10,2);x.fillStyle='#0c0a10';x.fillRect(4,5,1,1);x.fillRect(7,5,1,1);x.fillRect(5,7,2,1)}
+function type(el,s){let i=0;const go=()=>{el.textContent=s.slice(0,i);if(i++<s.length)setTimeout(go,18)};go()}
+function jA(){
+  S.j.A=0;render();const it=cur(),live=S.opts.map((o,k)=>S.removed.includes(k)?-1:k).filter(k=>k>=0),ci=S.opts.indexOf(ans(it));
+  const w=S.opts.map((o,k)=>live.includes(k)?(k===ci?[0,60,46,34][it.d]+rnd(0,15):rnd(4,26)):0),tot=w.reduce((a,b)=>a+b,0),pc=w.map(v=>Math.round(v/tot*100));
+  show(`<h2>Ziyaretçilere sor</h2><p class="sub">Müzedeki ziyaretçiler oyladı:</p><div class="aud">${pc.map((v,k)=>`<div><span>%${v}</span><i style="height:0" data-h="${v}"></i><span>${'ABCD'[k]}</span></div>`).join('')}</div><div class="row"><button class="px y" id="next">Tamam</button></div>`);
+  requestAnimationFrame(()=>document.querySelectorAll('.aud i').forEach(e=>e.style.height=(e.dataset.h*1.3)+'px'));
+  $('next').onclick=hide;
+}
+function pick(k){
+  if(S.locked)return;S.locked=true;
+  const it=cur(),btns=[...document.querySelectorAll('.opt')];
+  btns.forEach(b=>b.disabled=true);btns[k].classList.add('pick');
+  setTimeout(async()=>{
+    const ci=S.opts.indexOf(ans(it)),ok=k===ci;
+    btns[ci].classList.add('ok');if(!ok)btns[k].classList.add('no');
+    for(let s=S.st+1;s<RES.length;s++){await drawTo($('cv'),it,s);await new Promise(r=>setTimeout(r,90))}
+    setTimeout(()=>ok?win(it):lose(it),700);
+  },900);
+}
+function info(it,head,sub,btn){
+  const wiki=`https://tr.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(it.t+' '+it.a)}`;
+  return `<h2>${head}</h2><p class="sub">${sub}</p><div class="mini"><canvas id="mc" data-k="${keyOf(it)}"></canvas></div>
+  <div class="up"><label class="px nv" for="upF">${origOf(it)?'Orijinali değiştir':it.mine?'Fotoğrafı değiştir':'Orijinalini yükle'}</label><input type="file" id="upF" accept="image/*"><small id="upM">${origOf(it)?'Bu eser senin yüklediğin orijinalden pikselleniyor.':'Asıl tablonun fotoğrafını yüklersen bundan sonra hep onunla pikselleşir.'}</small></div>
+  <h3 style="margin:0;font-size:20px">${esc(it.t)}</h3>
+  <dl class="facts"><dt>Ressam</dt><dd>${esc(it.a)}</dd>${it.y?`<dt>Yıl</dt><dd>${esc(it.y)}</dd>`:''}${it.m?`<dt>Akım</dt><dd>${esc(it.m)}</dd>`:''}${it.mu?`<dt>Nerede</dt><dd>${esc(it.mu)}</dd>`:''}${it.tk?`<dt>Teknik</dt><dd>${esc(it.tk)}</dd>`:''}</dl>
+  ${it.k?`<div class="box h"><strong>Kanca:</strong> ${esc(it.k)}</div>`:''}<div class="box">${esc(it.f)}</div>
+  <div class="row">${btn}<a class="px nv" href="${wiki}" target="_blank" rel="noopener">Asıl eseri gör</a></div>`;
+}
+function showMini(it){
+  drawTo($('mc'),it,RES.length-1);
+  $('upF').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('upM').textContent='Yükleniyor…';
+    try{const r=await setOriginal(it,f);await drawTo($('mc'),it,RES.length-1);
+      $('upM').textContent=r.cloud?'Kaydedildi! Artık bu eser senin orijinalinden pikselleniyor, her cihazda.':r.lost?'Bu tarayıcı kaydı tutamadı; orijinal sadece bu oturumda geçerli.':'Kaydedildi (bu tarayıcıda). Artık orijinalinden pikselleniyor.';
+      document.querySelector('.up label').textContent='Orijinali değiştir'}
+    catch(err){$('upM').textContent='Yüklenemedi, başka bir fotoğraf dene.'}};
+}
+function win(it){
+  const n=WIN+(S.st<=D().st+1?BONUS:0);S.px+=n;S.log.push({t:it.t,a:it.a,ok:true,st:S.st});plus(n);
+  const last=S.lv===14;
+  show(info(it,'Doğru!',`${fmt(PR[S.lv])} puan · +${n} piksel${SAFE.includes(S.lv)?' · Baraj geçildi!':''}`,`<button class="px y" id="next">${last?'Sonucu gör':'Sonraki eser'}</button>`));
+  showMini(it);
+  $('next').onclick=()=>{if(last)finish(PR[14]);else{hide();S.lv++;setupQ()}};
+}
+function safeAmt(){let a=0;SAFE.forEach(s=>{if(S.lv>s)a=PR[s]});return a}
+function lose(it){
+  S.log.push({t:it.t,a:it.a,ok:false,st:S.st});const a=safeAmt();
+  show(info(it,'Olmadı…',`Doğru cevap: ${esc(ans(it))}. Barajdan ${fmt(a)} puanla ayrılıyorsun.`,`<button class="px y" id="next">Sonucu gör</button>`));
+  showMini(it);$('next').onclick=()=>finish(a);
+}
+function pass(){
+  if(S.px<PASS||!S.reserve.length)return;S.px-=PASS;S.used+=PASS;plus(-PASS);
+  const it=cur();S.log.push({t:it.t,a:it.a,ok:false,st:S.st,pass:1});
+  show(info(it,'Bilmiyorum, öğreniyorum',`Doğru cevap: ${esc(ans(it))}. Aynı basamakta yeni bir eser geliyor.`,`<button class="px y" id="next">Yeni eser</button>`));
+  showMini(it);
+  $('next').onclick=()=>{hide();S.order[S.lv]=S.reserve.shift();setupQ()};
+}
+function quit(){finish(S.lv>0?PR[S.lv-1]:0)}
+
+const TIERS=[
+ [0,"Müze bekçisi stajyeri","Tuval hâlâ astarlı! Van Gogh da ilk yıllarında kahverengi, kasvetli 'Patates Yiyenler'i boyuyordu. Bir tur daha, bu sefer ilk piksellerde bir renk yakalarsın."],
+ [1,"Rehber stajyeri","Gözün renkleri seçmeye başladı. Monet su zambaklarını bir kerede değil, yaklaşık 250 kez boyadı; sen de tekrar ettikçe pikseller tanıdık gelecek."],
+ [5,"Asistan küratör","İlk baraj senin! Artık birkaç kare pikselden tablo okuyorsun. Seurat noktalarını iki yılda dizdi, sen birkaç dakikada çözdün."],
+ [10,"Küratör","Bir sergiyi sen kurabilirsin. Theo van Gogh seni galeriye alırdı, Medici'ler bile kartvizitini isterdi. Milyona çok az kaldı."],
+ [15,"Baş Küratör","15'te 15! Müzenin anahtarları sende. Vermeer incisini, Mondrian cetvelini, Dürer imzasını sana bıraktı. Tebrikler, gerçekten etkileyici."]];
+async function finish(score){
+  S.over=true;best(score);
+  const c=S.log.filter(x=>x.ok).length,t=[...TIERS].reverse().find(x=>c>=x[0]);
+  const fast=S.log.filter(x=>x.ok).sort((a,b)=>a.st-b.st)[0];
+  show(`<div class="end"><h2>Tebrikler!</h2><span class="rank">${t[1]}</span><p class="big">${fmt(score)}</p><p class="sub" style="margin:0">puan</p>
+  <p class="msg">${t[2]}</p>
+  <div class="stats"><div><b>${c}/15</b><small>doğru</small></div><div><b>${S.used}</b><small>harcanan piksel</small></div><div><b>${fast?'%'+(fast.st+1)*10:'–'}</b><small>en az detayla bildiğin</small></div></div>
+  ${fast?`<p class="sub" style="margin:0">En keskin anın: <b style="color:var(--ink)">${esc(fast.t)}</b>, %${(fast.st+1)*10} detayda.</p>`:''}
+  <div class="gal">${S.log.map((x,k)=>`<div class="${x.ok?'':'miss'}"><canvas data-k="${k}"></canvas><p>${esc(x.t)}</p></div>`).join('')}</div>
+  <div class="row"><button class="px y" id="next">Yeni sergi</button></div></div>`);
+  $('next').onclick=()=>{hide();newGame()};
+  if(c>0)confetti(c>=15?140:c>=5?90:50);
+  for(const cv of document.querySelectorAll('.gal canvas')){const x=S.log[+cv.dataset.k],it=ALL.find(i=>i.t===x.t&&i.a===x.a);if(it)drawTo(cv,it,4)}
+  save();
+}
+function confetti(n){
+  const cols=['#ffc91f','#ff6a13','#ff3e8a','#19b8b5','#0b4f57','#fff3d6'];
+  for(let k=0;k<n;k++){const d=document.createElement('i'),s=[6,8,12,16][k%4];d.className='conf';
+    d.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;background:${cols[k%cols.length]};--dx:${Math.round((Math.random()-.5)*20)*8}px;animation-duration:${2.5+Math.random()*3}s;animation-delay:${Math.random()*1.5}s`;
+    $('ov').append(d);setTimeout(()=>d.remove(),8000)}
+}
+function best(a){try{const b=+localStorage.getItem('kurator-best')||0;if(a>b)localStorage.setItem('kurator-best',a)}catch(e){}}
+function ladder(){
+  let b=0;try{b=+localStorage.getItem('kurator-best')||0}catch(e){}
+  show(`<h2>Puan merdiveni</h2><p class="sub">Sarı basamaklar baraj. En iyi skorun: ${fmt(b)}</p><ol class="lad">${PR.map((v,k)=>`<li class="${SAFE.includes(k)?'safe ':''}${k===S.lv?'cur':k<S.lv?'done':''}"><span>${k+1}</span><span>${fmt(v)}</span></li>`).join('')}</ol><div class="row"><button class="px y" id="next">Kapat</button></div>`);
+  $('next').onclick=hide;
+}
+function settings(msg){
+  const where=cloudState==='bulut'?'Yüklediklerin bulutta saklanıyor: telefonda ve bilgisayarda aynı koleksiyon.':cloudState==='yerel'?'Bulut kaydı bu görünümde açılmadı; yüklediklerin sadece bu tarayıcıda kalır.':'Bulut kaydına bağlanıyor…';
+  const builtin=items().filter(i=>!i.mine);
+  const origs=builtin.filter(i=>origOf(i));
+  const mine=items().filter(i=>i.mine);
+  const seg=(name,obj,val,lab)=>`<div class="seg">${Object.entries(obj).map(([k,v])=>`<button class="px nv" data-${name}="${k}" aria-pressed="${k===val}">${lab?lab(k,v):esc(v)}</button>`).join('')}</div>`;
+  show(`<h2>Ayarlar</h2>${msg?`<p class="sub" style="color:var(--y)">${esc(msg)}</p>`:''}
+  <h3 class="s">Zorluk seviyesi</h3>${seg('zor',Object.fromEntries(Object.entries(DIFF).map(([k,v])=>[k,v.n])),SET.zor)}<p class="sub" style="margin-top:-6px">${esc(D().d)} · yeni oyunda geçerli</p>
+  <h3 class="s">Tema</h3>${seg('tema',THEMES,SET.tema,(k,v)=>`<span><span class="sw">${v.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')}</span>${esc(v[0])}</span>`)}
+  <h3 class="s">Kendi eserlerim oyunda</h3>${seg('mine',MINEMODE,SET.mine)}<p class="sub" style="margin-top:-6px">Öncelikli: eklediğin eserler her oyunda mutlaka sorulur (6. sorudan itibaren).</p>
+  <h3 class="s">Orijinal yükle</h3><p class="sub">Oyundaki bir eserin asıl fotoğrafını yükle; kodla çizim yerine onunla pikselleşir. ${where}</p>
+  <form class="form" id="oF"><label>Eser<select id="oS">${builtin.map(i=>`<option value="${keyOf(i)}">${esc(i.t)} · ${esc(i.a)}${origOf(i)?' ✓':''}</option>`).join('')}</select></label><label>Fotoğraf<input type="file" id="oFile" accept="image/*" required></label><button class="px y" type="button" id="oGo" style="min-height:48px">Orijinali kaydet</button></form>
+  <h3 class="s">Resim yükle (yeni eser ekle)</h3>
+  <form class="form" id="addF"><label>Fotoğraf<input type="file" id="fFile" accept="image/*" required></label>
+  <label>Eser adı<input id="fT" required></label><label>Ressam<input id="fA" required></label>
+  <label>Yıl<input id="fY" inputmode="numeric"></label>
+  <label>Akım<select id="fM"><option value="">Bilmiyorum / boş</option>${MOVES.map(m=>`<option>${m}</option>`).join('')}</select></label>
+  <label>Not ya da anekdot<textarea id="fF"></textarea></label>
+  <button class="px y" type="button" id="fGo" style="min-height:48px">Koleksiyona ekle</button></form>
+  <h3 class="s" id="setCol">Koleksiyon (${origs.length} orijinal, ${mine.length} eser)</h3>
+  <div class="mine">${origs.map(i=>`<div><canvas data-o="${keyOf(i)}"></canvas><span>${esc(i.t)}</span><button class="px nv" data-rmo="${keyOf(i)}">Orijinali kaldır</button></div>`).join('')}
+  ${mine.map(m=>`<div><canvas data-o="${keyOf(m)}"></canvas><span>${esc(m.t)}</span><button class="px nv" data-del="${esc(m.id)}" data-c="${m.cloud?1:0}">Sil</button></div>`).join('')}</div>
+  ${!origs.length&&!mine.length?'<p class="sub">Henüz bir şey eklemedin.</p>':''}
+  <div class="row"><button class="px o" type="button" id="ng">Yeni oyun başlat</button><button class="px y" type="button" id="next">Kapat</button></div>`);
+  $('card').querySelectorAll('canvas[data-o]').forEach(cv=>{const it=items().find(i=>keyOf(i)===cv.dataset.o);if(it)drawTo(cv,it,7)});
+  $('card').querySelectorAll('[data-zor]').forEach(b=>b.onclick=()=>{SET.zor=b.dataset.zor;saveSet();settings('Zorluk: '+D().n+'. Yeni oyunda geçerli olur.')});
+  $('card').querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>{SET.tema=b.dataset.tema;saveSet();applyTheme();settings()});
+  $('card').querySelectorAll('[data-mine]').forEach(b=>b.onclick=()=>{SET.mine=b.dataset.mine;saveSet();settings('Yeni oyunda geçerli olur.')});
+  $('card').querySelectorAll('[data-rmo]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await removeOriginal(b.dataset.rmo);settings('Orijinal kaldırıldı, eser yine kodla çizimden pikselleniyor.')}catch(e){settings('Kaldırılamadı, tekrar dene.')}});
+  $('card').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{b.disabled=true;const id=b.dataset.del;
+    try{if(b.dataset.c==='1'&&DB){const x=CLOUD.find(c=>c.id===id);await DB.doc('eserler/'+id).delete();CLOUD=CLOUD.filter(c=>c.id!==id);if(x&&x.asset&&AS)AS.delete(x.asset).catch(()=>{})}else{MINE=MINE.filter(m=>m.id!==id);saveLocal()}settings('Silindi. Yeni oyunda geçerli olur.')}catch(e){settings('Silinemedi, tekrar dene.')}});
+  $('oF').onsubmit=e=>e.preventDefault();$('addF').onsubmit=e=>e.preventDefault();
+  $('oGo').onclick=async()=>{const f=$('oFile').files[0],it=builtin.find(i=>keyOf(i)===$('oS').value);if(!f){$('oFile').reportValidity();return}if(!it)return;
+    $('oGo').disabled=true;$('oGo').textContent='Yükleniyor…';try{const r=await setOriginal(it,f);settings(`${it.t} için orijinal kaydedildi${r.cloud?' (bulut)':' (bu tarayıcı)'}.`)}catch(err){settings('Yüklenemedi, başka bir fotoğraf dene.')}};
+  $('fGo').onclick=async()=>{const f=$('fFile').files[0];if(!f){$('fFile').reportValidity();return}if(!$('fT').value.trim()){$('fT').reportValidity();return}if(!$('fA').value.trim()){$('fA').reportValidity();return}$('fGo').disabled=true;$('fGo').textContent='Yükleniyor…';
+    const rec={t:$('fT').value.trim(),a:$('fA').value.trim(),y:$('fY').value.trim(),m:$('fM').value,f:$('fF').value.trim()};
+    try{const r=await storeImage(f);
+      if(r.cloud){const ref=DB.collection('eserler').doc();await ref.set({...rec,url:r.url,asset:r.asset});CLOUD=[...CLOUD.filter(c=>c.id!==ref.id),{...rec,url:r.url,asset:r.asset,id:ref.id}];settings('Eklendi ve buluta kaydedildi! '+(SET.mine==='once'?'Bir sonraki oyunda mutlaka sorulacak.':'Yeni oyunda karşına çıkabilir.'))}
+      else{MINE.push({...rec,id:Date.now().toString(36),u:r.url});settings(saveLocal()?'Eklendi (bu tarayıcıda). Bir sonraki oyunda karşına çıkacak.':'Bu tarayıcı kaydı tutamadı; eser sadece bu oturumda var.')}
+    }catch(err){settings('Bu dosya yüklenemedi, başka bir fotoğraf dene.')}};
+  $('ng').onclick=()=>{hide();newGame()};
+  $('next').onclick=hide;
+}
+function show(h){const ov=$('ov'),again=ov.classList.contains('on'),sc=again?$('card').scrollTop:0;$('card').innerHTML=h;$('card').style.animation=again?'none':'';ov.classList.add('on');if(again)$('card').scrollTop=sc}
+function hide(){$('ov').classList.remove('on');document.querySelectorAll('.conf').forEach(d=>d.remove())}
+function save(){window.claude?.hot?.snapshot?.(()=>S)}
+
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)pick(+b.dataset.i)});
+$('hint').onclick=hint;$('pass').onclick=pass;$('jT').onclick=jT;$('jS').onclick=jS;$('jP').onclick=jP;$('jA').onclick=jA;$('quit').onclick=quit;
+$('ladBtn').onclick=ladder;$('setBtn').onclick=()=>settings();
+addEventListener('resize',()=>S&&render());
+
+function start(d){if(d&&d.order&&!d.over&&d.log&&d.order.every(i=>ALL[i])){S=d;S.locked=false;render()}else newGame()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
