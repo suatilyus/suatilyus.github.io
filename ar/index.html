@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 <script>
 /* eski kopya koruması (ortak.js'deki gibi): tarayıcı bu sayfanın eski halini tuttuysa bir kere yenile.
    SURUM her güncellemede surum.txt ile aynı değere çekilir. */
-window.SURUM = '2612300830';
+window.SURUM = '2612310430';
 fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
   t = t.trim(); if (!t || t === window.SURUM) return;
   let son = 0; try { son = +sessionStorage.getItem('suat-yenile') || 0; } catch (e) {}
@@ -124,6 +124,8 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
     <div class="hd" data-ad="iskelet"><button class="sec" type="button" aria-label="Çizim 5: İskelet: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-iskelet.webp" alt="Çizim 5: İskelet"></span><span class="etk">bende bu var</span></button></div>
     <div class="hd" data-ad="pafkuf"><button class="sec" type="button" aria-label="Çizim 6: Power Pafkuf: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-pafkuf.webp" alt="Çizim 6: Power Pafkuf"></span><span class="etk">bende bu var</span></button></div>
     <div class="hd" data-ad="kupa"><button class="sec" type="button" aria-label="Çizim 7: Kupa Papazı (iskambil kartı): bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-kupa.webp" alt="Çizim 7: Kupa Papazı (iskambil kartı)"></span><span class="etk">bende bu var</span></button></div>
+    <div class="hd" data-ad="bmx"><button class="sec" type="button" aria-label="Çizim 8: Bisikletçi: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-bmx.webp" alt="Çizim 8: Bisikletçi"></span><span class="etk">bende bu var</span></button></div>
+    <div class="hd" data-ad="kaykay"><button class="sec" type="button" aria-label="Çizim 9: Kaykaycı: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-kaykay.webp" alt="Çizim 9: Kaykaycı"></span><span class="etk">bende bu var</span></button></div>
   </div>
   <img class="ar-talimat" src="../img/ui/ar-talimat.png" alt="Kameraya izin ver, bekle. Çizim elinde yoksa başka telefondan aç…" width="1080" height="333">
   <img class="ar-serit" src="../img/ui/ar-serit.png" alt="Şimdilik çalışan çizimler bunlar, yakında artacak" width="1311" height="185">
@@ -244,8 +246,12 @@ const ESER = {
   //   Suat'ın kâğıt kesik katmanları, arkadan öne: tam kart → figür → yan parçalar + as → yan parçalar (assız, asın önünde) → çerçeve → köşe K'ler
   kupa:  { tip: 'kat', oran: 1400 / 1000, klasor: 'katman/kupa/', ara: 0.065, katman: [
     ['1-kart', 1], ['2-figur', 1], ['3-yanlar-as', 1], ['4-yanlar', 1], ['4-cerceve', 1], ['5-koseler', 1]] },
+  bmx:   { tip: 'kat', oran: 1, klasor: 'katman/bmx/', ara: 0.09, katman: [
+    ['1-zemin', 1], ['2-siyah', 1], ['3-krem', 1], ['4-renkler', 1], ['5-bisikletci', 1], ['6-imza', 1]] },
+  kaykay: { tip: 'kat', oran: 1, klasor: 'katman/kaykay/', ara: 0.11, katman: [
+    ['1-zemin', 1], ['2-siyah', 1], ['3-renkler', 1], ['4-kaykayci', 1], ['5-imza', 1]] },
 };
-const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa'];   // hedefler.mind holds the drawings in this same order; ar/derle.html appends new ones at the end
+const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa', 'bmx', 'kaykay'];   // hedefler.mind holds the drawings in this same order; ar/derle.html appends new ones at the end
 
 const URLP = new URLSearchParams(location.search);
 const URL_TEK = TUM.includes(URLP.get('d')) ? URLP.get('d') : null;
