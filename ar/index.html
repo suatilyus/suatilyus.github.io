@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:"suat-hand
 <script>
 /* eski kopya koruması (ortak.js'deki gibi): tarayıcı bu sayfanın eski halini tuttuysa bir kere yenile.
    SURUM her güncellemede surum.txt ile aynı değere çekilir. */
-window.SURUM = '2612310500';
+window.SURUM = '2612310600';
 fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => {
   t = t.trim(); if (!t || t === window.SURUM) return;
   let son = 0; try { son = +sessionStorage.getItem('suat-yenile') || 0; } catch (e) {}
@@ -126,6 +126,7 @@ fetch('../surum.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.te
     <div class="hd" data-ad="kupa"><button class="sec" type="button" aria-label="Çizim 7: Kupa Papazı (iskambil kartı): bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-kupa.webp" alt="Çizim 7: Kupa Papazı (iskambil kartı)"></span><span class="etk">bende bu var</span></button></div>
     <div class="hd" data-ad="bmx"><button class="sec" type="button" aria-label="Çizim 8: Bisikletçi: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-bmx.webp" alt="Çizim 8: Bisikletçi"></span><span class="etk">bende bu var</span></button></div>
     <div class="hd" data-ad="kaykay"><button class="sec" type="button" aria-label="Çizim 9: Kaykaycı: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-kaykay.webp" alt="Çizim 9: Kaykaycı"></span><span class="etk">bende bu var</span></button></div>
+    <div class="hd" data-ad="ejderha"><button class="sec" type="button" aria-label="Çizim 10: Ejderha: bende bu var, kamerayı aç"><span class="cer"><img src="hedef/k-ejderha.webp" alt="Çizim 10: Ejderha"></span><span class="etk">bende bu var</span></button></div>
   </div>
   <img class="ar-talimat" src="../img/ui/ar-talimat.png" alt="Kameraya izin ver, bekle. Çizim elinde yoksa başka telefondan aç…" width="1080" height="333">
   <img class="ar-serit" src="../img/ui/ar-serit.png" alt="Şimdilik çalışan çizimler bunlar, yakında artacak" width="1311" height="185">
@@ -178,7 +179,7 @@ window.KAM = (() => {
 
 /* 2) VİDEOLAR. Boş oluşturulur, dokunuşta kilidi açılır (iPhone sese ancak dokunuşta izin verir); dosyası çizim bulununca iner. */
 window.VIDEO = {};
-for (const ad of ['pixel', 'naber', 'pafkuf']) {
+for (const ad of ['pixel', 'naber', 'pafkuf', 'ejderha']) {
   const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
   v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); VIDEO[ad] = v;
 }
@@ -251,8 +252,9 @@ const ESER = {
     ['1-zemin', 1], ['2-renkler', 1], ['3-siyah-cerceve', 1], ['4-beyaz-cerceve', 1], ['5-bisikletci', 1], ['6-imza', 1]] },
   kaykay: { tip: 'kat', oran: 1, klasor: 'katman/kaykay/', ara: 0.11, katman: [
     ['1-zemin', 1], ['2-siyah', 1], ['3-renkler', 1], ['4-kaykayci', 1], ['5-imza', 1]] },
+  ejderha: { tip: 'video', video: 'medya/ejderha.mp4', oran: 1487 / 900, dongu: true },
 };
-const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa', 'bmx', 'kaykay'];   // hedefler.mind holds the drawings in this same order; ar/derle.html appends new ones at the end
+const TUM = ['pixel', 'gece', 'naber', 'uyku', 'iskelet', 'pafkuf', 'kupa', 'bmx', 'kaykay', 'ejderha'];   // hedefler.mind holds the drawings in this same order; ar/derle.html appends new ones at the end
 
 const URLP = new URLSearchParams(location.search);
 const URL_TEK = TUM.includes(URLP.get('d')) ? URLP.get('d') : null;
